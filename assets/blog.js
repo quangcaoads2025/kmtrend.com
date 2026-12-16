@@ -13,8 +13,12 @@
   let currentPage = 1;
 
   function normalizeText(value) {
-    return String(value || '').trim().toLocaleLowerCase('vi');
+    return String(value || '').trim().toLocaleLowerCase('vi').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
   }
+
+  const searchIndex = new Map(cards.map(card => [
+    card, normalizeText([card.dataset.search, card.querySelector('h2')?.textContent, card.querySelector('p')?.textContent].join(' '))
+  ]));
 
   function setCardVisible(card, visible) {
     card.hidden = !visible;
@@ -30,7 +34,7 @@
     const query = normalizeText(searchInput?.value);
     return cards.filter((card) => {
       const matchesCategory = activeCategory === 'all' || card.dataset.category === activeCategory;
-      const matchesQuery = !query || normalizeText(card.dataset.search).includes(query);
+      const matchesQuery = !query || searchIndex.get(card).includes(query);
       return matchesCategory && matchesQuery;
     });
   }
@@ -47,7 +51,7 @@
       if (button.disabled || currentPage === page) return;
       currentPage = page;
       render();
-      document.querySelector('.blog-library')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.querySelector('.blog-library')?.scrollIntoView({ behavior: 'auto', block: 'start' });
     });
     return button;
   }

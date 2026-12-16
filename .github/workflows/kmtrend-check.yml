@@ -29,6 +29,26 @@ jobs:
                 const path=urls.shift();
                 const response=await t.goto('http://127.0.0.1:8765'+path);
                 if(!response.ok())errors.push(path);
+                await t.setViewportSize({width:390,height:844});
+                if(path==='/dich-vu/'){
+                  await t.locator('a[href="/dich-vu/#technology"]').first().click({timeout:4000});
+                  if(!t.url().endsWith('/dich-vu/#technology'))errors.push('service nav');
+                }
+                if(path==='/bai-viet/'){
+                  await t.fill('#blog-search','tu khoa phu dinh');
+                  if(!await t.locator('[data-blog-card]:visible').count())errors.push('search');
+                  await t.fill('#blog-search','');
+                }
+                if(await t.locator('#leadForm').count()){
+                  const phone=t.locator('input[autocomplete=tel]');
+                  await phone.fill('0123');
+                  if(await phone.evaluate(el=>el.checkValidity()))errors.push('phone');
+                  await phone.fill('');
+                }
+                if(await t.locator('.social-tab').count()){
+                  await t.locator('.social-tab').nth(1).click({timeout:5000});
+                  if(await t.locator('.social-tab').nth(1).getAttribute('aria-selected')!=='true')errors.push('tabs');
+                }
                 for(const width of [320,375,390,430,768,1024,1280,1440,1920]){
                   await t.setViewportSize({width,height:width===768?360:850});
                   const issues=await t.evaluate(()=>{
@@ -42,6 +62,7 @@ jobs:
                       document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));
                       if(nav.classList.contains('open'))problems.push('escape');
                     }
+                    for(let a of document.links)if(a.getAttribute("href")?.startsWith('#') && a.pathname!==location.pathname)problems.push('wrong path');
                     for(let a of document.links)if(a.hash&&a.pathname===location.pathname&&!document.getElementById(a.hash.slice(1)))problems.push(a.hash);
                     return problems;
                   });
@@ -53,3 +74,13 @@ jobs:
             if(errors.length||n!==981)process.exitCode=1;
           })().catch(e=>{console.error(e);process.exit(1)});
           JS
+      - name: Lighthouse mobile comparison
+        run: |
+          cd "$RUNNER_TEMP"
+          npm install --ignore-scripts --no-audit --no-fund lighthouse@12.8.2
+          cd "$GITHUB_WORKSPACE"
+          python3 -m http.server 8766 --bind 127.0.0.1 >/dev/null 2>&1 &
+          for target in https://kmtrend.com/ http://127.0.0.1:8766/; do
+            "$RUNNER_TEMP/node_modules/.bin/lighthouse" "$target" --chrome-flags="--headless --no-sandbox" --quiet --output=json --output-path=/tmp/km.json
+            node -e "let r=require('/tmp/km.json');console.log(r.requestedUrl,Object.values(r.categories).map(x=>[x.title,x.score]),r.audits['largest-contentful-paint'].displayValue,r.audits['cumulative-layout-shift'].displayValue)"
+          done
