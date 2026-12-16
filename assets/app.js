@@ -23,87 +23,78 @@ if (menuButton && mainNav) {
 }
 
 const leadForm = document.getElementById('leadForm');
-if (leadForm) {
+if (leadForm && leadForm.querySelector('#bot-check')) {
+  const endpoint = leadForm.action;
+  const source = location.pathname.replace(/index\.html$/, '');
+  const fullName = leadForm.elements.namedItem('name');
+  const validateName = () => {
+    const name = fullName.value.trim();
+    const valid = /^[\p{L}\p{M} .'’\-]{2,80}$/u.test(name) && /\p{L}.*\p{L}/u.test(name);
+    fullName.setCustomValidity(valid ? '' : 'Vui lòng nhập họ tên có ít nhất hai chữ cái.');
+  };
+  fullName.addEventListener('input', validateName);
   const status = document.getElementById('formStatus');
-  const submitButton = leadForm.querySelector('button[type="submit"]');
-  const googleTarget = document.getElementById('googleFormTarget');
-  const usesGoogleForm = leadForm.dataset.googleForm === 'true';
-  const phoneInput = leadForm.querySelector('input[name="entry.379654823"]');
-  let isSending = false;
-  let submitTimeout;
-
-  const validatePhone = () => {
-    if (!phoneInput) return true;
-
-    // Chỉ giữ chữ số và giới hạn tối đa 10 số.
-    phoneInput.value = phoneInput.value.replace(/\D/g, '').slice(0, 10);
-    const isValid = /^0\d{9}$/.test(phoneInput.value);
-    phoneInput.setCustomValidity(
-      isValid ? '' : 'Số điện thoại phải gồm đúng 10 chữ số và bắt đầu bằng số 0.'
-    );
-    return isValid;
+  const button = leadForm.querySelector('button[type=submit]');
+  const check = document.getElementById('bot-check');
+  const unavailable = 'Chưa thể xác minh. Vui lòng tải lại hoặc gọi 0848 52 53 52.';
+  let widget, token = '', busy = false;
+  const update = (value, note) => {
+    token = value;
+    button.disabled = busy || !token;
+    status.textContent = note;
+    status.classList.remove('is-success', 'is-error', 'is-sending');
+    if (note) status.classList.add(note.startsWith('Đang') ? 'is-sending' :
+      note.startsWith('KMTrend đã') ? 'is-success' : 'is-error');
   };
-
-  phoneInput?.addEventListener('input', validatePhone);
-  phoneInput?.addEventListener('blur', validatePhone);
-
-  const finishGoogleSubmit = responded => {
-    if (!isSending) return;
-    isSending = false;
-    window.clearTimeout(submitTimeout);
-    if (status) {
-      status.classList.remove('is-sending', 'is-success');
-      status.classList.toggle('is-error', !responded);
-      status.textContent = responded
-        ? 'Đã gửi yêu cầu tới Google Forms. Nếu cần xác nhận, vui lòng liên hệ KMTrend.'
-        : 'Chưa xác nhận được kết quả. Vui lòng kiểm tra kết nối hoặc liên hệ KMTrend trước khi gửi lại.';
+  leadForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    validateName();
+    if (!token || busy || !leadForm.reportValidity()) return;
+    busy = true;
+    update(token, 'Đang gửi yêu cầu…');
+    const data = Object.fromEntries(new FormData(leadForm));
+    let note;
+    try {
+      const res = await fetch(endpoint, {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({...data,source,token}), signal:AbortSignal.timeout(25000)
+      });
+      const result = await res.json();
+      if (res.ok && result.ok === true) {
+        leadForm.reset();
+        note = 'KMTrend đã nhận yêu cầu tư vấn của bạn.';
+      } else if (res.status === 429) note = 'Số điện thoại này vừa gửi yêu cầu. Vui lòng chờ 5 phút.';
+      else if (res.status === 400) note = 'Kiểm tra lại họ tên và số điện thoại, rồi thử lại.';
+      else throw Error();
+    } catch {
+      note = 'Chưa xác nhận được yêu cầu. Vui lòng gọi 0848 52 53 52.';
+    } finally {
+      busy = false;
+      update('', note);
+      if (widget !== undefined) window.turnstile.reset(widget);
     }
-    if (submitButton) {
-      submitButton.disabled = false;
-      submitButton.classList.remove('is-loading');
-    }
-  };
-
-  googleTarget?.addEventListener('load', () => finishGoogleSubmit(true));
-  googleTarget?.addEventListener('error', () => finishGoogleSubmit(false));
-  leadForm.addEventListener('submit', event => {
-    if (isSending) {
-      event.preventDefault();
-      return;
-    }
-    if (!validatePhone()) {
-      event.preventDefault();
-      phoneInput?.reportValidity();
-      phoneInput?.focus();
-      return;
-    }
-
-    if (!usesGoogleForm || !googleTarget) {
-      event.preventDefault();
-      if (status) status.textContent = 'Biểu mẫu chưa sẵn sàng. Vui lòng liên hệ KMTrend.';
-      return;
-    }
-
-    if (!leadForm.checkValidity()) {
-      event.preventDefault();
-      leadForm.reportValidity();
-      return;
-    }
-
-    isSending = true;
-    if (status) {
-      status.textContent = 'Đang gửi thông tin...';
-      status.classList.remove('is-error', 'is-success');
-      status.classList.add('is-sending');
-    }
-    if (submitButton) {
-      submitButton.disabled = true;
-      submitButton.classList.add('is-loading');
-    }
-
-    // Dự phòng cho trường hợp trình duyệt không phát sự kiện load của iframe.
-    submitTimeout = window.setTimeout(() => finishGoogleSubmit(false), 15000);
   });
+  update('', 'Đang xác minh…');
+  fetch(endpoint,{signal:AbortSignal.timeout(10000)}).then(r=>r.json()).then(({sitekey})=>{
+    if (!sitekey) throw Error();
+    const script = document.createElement('script');
+    script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    script.onerror=()=>update('',unavailable);
+    script.onload=()=>{
+      if (!window.turnstile) return update('', unavailable);
+      window.turnstile.ready(()=>{
+      try {
+      widget=window.turnstile.render(check,{
+        sitekey,action:'lead',size:'flexible',theme:'light',language:'vi',
+        callback:value=>update(value,status.textContent==='Đang xác minh…' || status.textContent===unavailable ? '' : status.textContent),
+        'expired-callback':()=>update('','Đang xác minh…'),
+        'error-callback':()=>update('',unavailable)
+      });
+      } catch { update('', unavailable); }
+      });
+    };
+    document.head.append(script);
+  }).catch(()=>update('',unavailable));
 }
 
 const revealTargets = document.querySelectorAll('.service-card,.process-card,.project-card,.article-card,.detail-grid article');
