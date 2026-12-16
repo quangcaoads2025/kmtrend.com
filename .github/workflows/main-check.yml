@@ -1,0 +1,29 @@
+name: Check public SEO signals
+on:
+  push:
+    branches: [audit/indexability-kmtrend-1612]
+permissions:
+  contents: read
+jobs:
+  indexability:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - run: |
+          node <<'JS'
+          (async()=>{
+          const origin='https://kmtrend.com/',sm=await (await fetch(origin+'sitemap.xml')).text()
+          console.log('ROBOTS',await (await fetch(origin+'robots.txt')).text())
+          const urls=[...sm.matchAll(/<loc>(.*?)<\/loc>/g)].map(x=>x[1])
+          const titles=new Set(),desc=new Set(),count={}
+          for(const u of urls){
+            if(!u.startsWith(origin))throw Error('origin')
+            const r=await fetch(u,{redirect:'manual'}),s=await r.text()
+            const title=s.match(/<title>(.*?)<\/title>/i)?.[1],d=s.match(/<meta name="description" content="([^"]+)"/i)?.[1]
+            const checks={ok:r.status===200,title:!!title,description:!!d,h1:(s.match(/<h1\b/gi)||[]).length===1,canonical:s.includes('rel="canonical" href="'+u+'"'),indexable:!(/noindex|\bnone\b/i.test((r.headers.get('x-robots-tag')||'')+(s.match(/<meta [^>]*name="(?:robots|googlebot)"[^>]*>/gi)||[]).join(''))),schema:s.includes('application/ld+json')}
+            if(title)titles.add(title);if(d)desc.add(d)
+            for(const [k,b]of Object.entries(checks))if(b)count[k]=(count[k]||0)+1;else console.log('REVIEW',k,u)
+          }
+          console.log('SUMMARY',urls.length,titles.size,desc.size,JSON.stringify(count))
+          })()
+          JS
