@@ -15,7 +15,7 @@ jobs:
       - run: |
           python3 -m http.server 8765 --bind 127.0.0.1 >/dev/null 2>&1 &
           cd "$RUNNER_TEMP"
-          npm install --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+          npm install --ignore-scripts --no-audit --no-fund playwright-core@1.56.1 axe-core@4.10.3
           node <<'JS'
           const {chromium}=require('playwright-core'),fs=require('fs');
           (async()=>{
@@ -37,10 +37,11 @@ jobs:
                     await t.locator('.brand-rail').hover();
                     const sample=()=>track.evaluate(el=>el.getBoundingClientRect().x);
                     const diff=async()=>{let x=await sample();await t.waitForTimeout(480);return Math.abs(await sample()-x)};
-                    let running=await diff();await ctrl.click();let paused=await diff();await ctrl.click();let resumed=await diff();
+                    let running=await diff();await ctrl.click();await t.waitForFunction(()=>getComputedStyle(document.querySelector('.brand-rail-track')).animationPlayState==='paused');await t.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));let paused=await diff();await ctrl.click();let resumed=await diff();
                     console.log('rail',width,running,paused,resumed);
                     if(running<5||paused>1||resumed<5)errors.push('rail');
-                    await t.emulateMedia({reducedMotion:'reduce'});await t.waitForTimeout(100);
+                    await t.emulateMedia({reducedMotion:'reduce'});
+                    await t.waitForFunction(()=>document.querySelector('.brand-rail').hasAttribute('data-paused') && getComputedStyle(document.querySelector('.brand-rail-track')).animationName==='none',null,{timeout:2500});
                     if(await diff()>1)errors.push('motion');
                     await ctrl.click();if(await diff()<5)errors.push('manual start');
                     await t.emulateMedia({reducedMotion:'no-preference'});
@@ -48,6 +49,11 @@ jobs:
                       await tab.click();if(await t.locator('.social-panel:visible').count()!==1)errors.push('social');
                     }
                   }
+                }
+                if(path.split('/').length<=3 || path.includes('tu-khoa-phu-dinh-cach')){
+                  await t.addScriptTag({path:require.resolve('axe-core/axe.min.js')});
+                  const findings=await t.evaluate(async()=> (await axe.run({runOnly:['color-contrast']})).violations.flatMap(v=>v.nodes.map(n=>[n.target,n.failureSummary])));
+                  console.log('contrast',path,JSON.stringify(findings.slice(0,5)));
                 }
                 if(path.split('/').length<=3)console.log('colors',path,await t.evaluate(()=>[...document.querySelectorAll('.social-heading h2,.social-panel.active h3,.process-card h3,.contact-copy h2,.contact-copy h1,.policy-hero h1,.premium-header-cta')].map(e=>getComputedStyle(e).color).join(' ')));
                 if(path==='/dich-vu/'){
