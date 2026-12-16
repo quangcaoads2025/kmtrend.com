@@ -1,0 +1,15 @@
+name: Verify HTTPS redirects
+on:
+  push:
+    branches: [audit/redirects-1612]
+permissions:
+  contents: read
+jobs:
+  redirects:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for x in http://kmtrend.com/ http://kmtrend.com/lien-he/ https://www.kmtrend.com/ https://kmtrend.com/; do
+            echo "$x"
+            curl -sSL -o /dev/null -D - "$x" | grep -Ei '^HTTP/|^location:'
+          done
