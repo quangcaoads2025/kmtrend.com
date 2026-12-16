@@ -20,7 +20,7 @@ export default {
     if (!reader) return reply(400);
     let data;
     try {
-      const decoder=new TextDecoder('utf-8',{fatal:true});
+      const decoder=new TextDecoder('utf-8',{fatal:true,ignoreBOM:false});
       let body='', size=0;
       for (;;) {
         const {done,value}=await reader.read();
