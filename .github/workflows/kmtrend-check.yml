@@ -1,7 +1,7 @@
 name: KMTrend responsive checks
 on:
   push:
-    branches: [design/service-icons]
+    branches: [design/blog-topics]
 permissions:
   contents: read
 jobs:
@@ -88,6 +88,16 @@ jobs:
                   if(!t.url().endsWith('/dich-vu/#technology'))errors.push('service nav');
                 }
                 if(path==='/bai-viet/'){
+                  if(await t.locator('.blog-hub-stats,.blog-card time').count()) errors.push('old stats');
+                  for(const width of [375,1440]){
+                    await t.setViewportSize({width,height:844});
+                    if(await t.locator('.blog-toolbar-inner').evaluate(e=>e.offsetHeight>185))errors.push('toolbar height');
+                    for(const value of await t.locator('#blog-topic option').evaluateAll(es=>es.map(e=>e.value))){
+                      await t.selectOption('#blog-topic',value);
+                      if(!await t.locator('[data-blog-card]:visible').evaluateAll((es,v)=>es.length>0&&es.every(e=>v==='all'||e.dataset.category===v),value)) errors.push(['topic',value]);
+                    }
+                    await t.selectOption('#blog-topic','all');
+                  }
                   await t.fill('#blog-search','tu khoa phu dinh');
                   if(!await t.locator('[data-blog-card]:visible').count())errors.push('search');
                   await t.fill('#blog-search','');
