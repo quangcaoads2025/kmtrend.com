@@ -1595,12 +1595,16 @@ svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-l
 
 @media(max-width:700px){
   html{scroll-padding-bottom:calc(78px + env(safe-area-inset-bottom))}
-  .floating-contact,.floating-conversion-tools{
-    bottom:calc(12px + env(safe-area-inset-bottom)) !important;
-    gap:4px;align-items:center;height:46px;
+  .floating-contact{
+    right:10px;
+    bottom:calc(66px + env(safe-area-inset-bottom)) !important;
+    gap:8px;
   }
-  .floating-contact{flex-direction:row;left:calc(50% - 149px);right:auto;width:max-content}
-  .floating-conversion-tools{right:calc(50% - 149px)}
+  .floating-conversion-tools{
+    right:10px;
+    bottom:calc(12px + env(safe-area-inset-bottom));
+    gap:7px;
+  }
   .floating-register-cta{padding:0 10px;min-height:44px;width:102px;border-radius:22px}
   .floating-register-text strong{font-size:13px;line-height:1.35}
   .floating-register-text small,.floating-register-icon,.fab-tooltip,.contact-fab:before{display:none}
