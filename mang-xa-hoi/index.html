@@ -148,16 +148,16 @@
 <div><strong>98%</strong><small>Khách hàng tiếp tục hợp tác</small></div>
 </div>
 </div>
-<form accept-charset="UTF-8" action="https://docs.google.com/forms/d/e/1FAIpQLSenRlGNyHJUdnmnZOBM_2P9Pji0fdwwzbVVL-vx-KUOeV2QIg/formResponse" class="lead-form" data-google-form="true" id="leadForm" method="POST" target="googleFormTarget">
+<form accept-charset="UTF-8" action="https://script.google.com/macros/s/AKfycbyuYl24G8xyJKWwmzbrtPyjr5HIE1eUlCpahJKp7RC2WS_Is4dNDnhFDjB03BmhBeh6UQ/exec" class="lead-form" id="leadForm" method="POST">
 <label>Họ và tên
-        <input autocomplete="name" name="entry.75093153" placeholder="KMTrend.com" required="" type="text"/>
+        <input autocomplete="name" name="name" maxlength="80" minlength="2" placeholder="Nhập họ và tên của bạn" required="" type="text"/>
 </label>
 <div class="form-row">
 <label>Số điện thoại
-          <input autocomplete="tel" inputmode="numeric" maxlength="10" minlength="10" name="entry.379654823" pattern="0[0-9]{9}" placeholder="Nhập đúng 10 số, bắt đầu bằng 0" required="" title="Số điện thoại phải gồm đúng 10 chữ số và bắt đầu bằng số 0" type="tel"/>
+          <input autocomplete="tel" inputmode="numeric" maxlength="10" minlength="10" name="phone" pattern="0[35789][0-9]{8}" placeholder="Nhập đúng 10 số, bắt đầu bằng 0" required="" title="Nhập số di động 10 chữ số bắt đầu bằng 03, 05, 07, 08 hoặc 09" type="tel"/>
 </label>
 <label>Dịch vụ quan tâm
-          <select name="entry.154479616">
+          <select name="service" required><option value="" selected disabled>Chọn dịch vụ</option>
 <option>Facebook Ads</option>
 <option>Google Ads</option>
 <option>TikTok Ads</option>
@@ -169,11 +169,11 @@
 </label>
 </div>
 <label>Nội dung
-        <textarea name="entry.1593138209" placeholder="Mô tả ngắn về sản phẩm/dịch vụ của bạn..." rows="4"></textarea>
+        <textarea name="message" maxlength="1500" placeholder="Mô tả ngắn về sản phẩm/dịch vụ của bạn..." rows="4"></textarea>
 </label>
-<button type="submit">Gửi yêu cầu tư vấn <span>⌁</span></button>
+<input hidden name="website" autocomplete="off" tabindex="-1"><button type="submit">Gửi yêu cầu tư vấn <span>⌁</span></button>
 <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
-</form><iframe aria-hidden="true" id="googleFormTarget" name="googleFormTarget" style="display:none" title="Kênh gửi biểu mẫu Google Form"></iframe>
+</form>
 </div>
 </section>
 </main>
@@ -232,6 +232,6 @@
 <svg aria-hidden="true" fill="none" viewbox="0 0 24 24"><path d="m6 14 6-6 6 6"></path></svg>
 </button>
 </nav>
-<script defer="" src="/assets/app.js?v=20261216-light7"></script>
+<script defer="" src="/assets/app.js?v=direct-1612a"></script>
 </body>
 </html>

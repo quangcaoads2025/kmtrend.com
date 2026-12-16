@@ -23,86 +23,65 @@ if (menuButton && mainNav) {
 }
 
 const leadForm = document.getElementById('leadForm');
-if (leadForm) {
+if (leadForm && leadForm.elements.namedItem('phone')) {
   const status = document.getElementById('formStatus');
-  const submitButton = leadForm.querySelector('button[type="submit"]');
-  const googleTarget = document.getElementById('googleFormTarget');
-  const usesGoogleForm = leadForm.dataset.googleForm === 'true';
-  const phoneInput = leadForm.querySelector('input[name="entry.379654823"]');
-  let isSending = false;
-  let submitTimeout;
-
-  const validatePhone = () => {
-    if (!phoneInput) return true;
-
-    // Chỉ giữ chữ số và giới hạn tối đa 10 số.
-    phoneInput.value = phoneInput.value.replace(/\D/g, '').slice(0, 10);
-    const isValid = /^0\d{9}$/.test(phoneInput.value);
-    phoneInput.setCustomValidity(
-      isValid ? '' : 'Số điện thoại phải gồm đúng 10 chữ số và bắt đầu bằng số 0.'
-    );
-    return isValid;
+  const button = leadForm.querySelector('button[type=submit]');
+  const fullName = leadForm.elements.namedItem('name');
+  const phone = leadForm.elements.namedItem('phone');
+  const show = (kind, message) => {
+    status.classList.remove('is-error','is-success','is-sending');
+    status.classList.add(kind);
+    status.textContent = message;
   };
-
-  phoneInput?.addEventListener('input', validatePhone);
-  phoneInput?.addEventListener('blur', validatePhone);
-
-  const finishGoogleSubmit = responded => {
-    if (!isSending) return;
-    isSending = false;
-    window.clearTimeout(submitTimeout);
-    if (status) {
-      status.classList.remove('is-sending', 'is-success');
-      status.classList.toggle('is-error', !responded);
-      status.textContent = responded
-        ? 'Đã gửi yêu cầu tới Google Forms. Nếu cần xác nhận, vui lòng liên hệ KMTrend.'
-        : 'Chưa xác nhận được kết quả. Vui lòng kiểm tra kết nối hoặc liên hệ KMTrend trước khi gửi lại.';
+  let busy = false;
+  fullName.addEventListener('input', () => fullName.setCustomValidity(''));
+  phone.addEventListener('input', () => phone.setCustomValidity(''));
+  leadForm.addEventListener('invalid', event => {
+    if (event.target === phone) {
+      phone.setCustomValidity('Nhập số di động 10 chữ số bắt đầu bằng 03, 05, 07, 08 hoặc 09.');
     }
-    if (submitButton) {
-      submitButton.disabled = false;
-      submitButton.classList.remove('is-loading');
-    }
-  };
-
-  googleTarget?.addEventListener('load', () => finishGoogleSubmit(true));
-  googleTarget?.addEventListener('error', () => finishGoogleSubmit(false));
-  leadForm.addEventListener('submit', event => {
-    if (isSending) {
-      event.preventDefault();
+    show('is-error', event.target.validationMessage);
+  }, true);
+  leadForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (busy || !leadForm.reportValidity()) return;
+    const data = Object.fromEntries(new FormData(leadForm));
+    data.source = location.pathname.replace(/index\.html$/, '');
+    data.name = data.name.trim();
+    data.message = data.message.trim();
+    if (!/^[\p{L}\p{M} .'’\-]{2,80}$/u.test(data.name) || !/\p{L}.*\p{L}/u.test(data.name)) {
+      fullName.setCustomValidity('Vui lòng nhập họ tên có ít nhất hai chữ cái.');
+      fullName.reportValidity();
       return;
     }
-    if (!validatePhone()) {
-      event.preventDefault();
-      phoneInput?.reportValidity();
-      phoneInput?.focus();
-      return;
+    busy = true;
+    button.disabled = true;
+    show('is-sending','Đang gửi yêu cầu…');
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 30000);
+    try {
+      const response = await fetch(leadForm.action, {
+        method: 'POST', credentials: 'omit', redirect: 'follow',
+        headers: {'Content-Type':'text/plain;charset=UTF-8'},
+        body: JSON.stringify(data), signal: controller.signal
+      });
+      if (!response.ok) throw Error();
+      const result = await response.json();
+      if (result.ok === true && result.verified === true) {
+        leadForm.reset();
+        show('is-success','KMTrend đã nhận yêu cầu tư vấn của bạn.');
+      } else if (result.duplicate) {
+        show('is-error','Số điện thoại này vừa gửi yêu cầu. Vui lòng chờ 5 phút.');
+      } else if (result.invalid) {
+        show('is-error','Vui lòng kiểm tra họ tên, số điện thoại và dịch vụ đã chọn.');
+      } else throw Error();
+    } catch {
+      show('is-error','Chưa xác nhận được yêu cầu. Vui lòng thử lại hoặc gọi 0848 52 53 52.');
+    } finally {
+      clearTimeout(timer);
+      button.disabled = false;
+      busy = false;
     }
-
-    if (!usesGoogleForm || !googleTarget) {
-      event.preventDefault();
-      if (status) status.textContent = 'Biểu mẫu chưa sẵn sàng. Vui lòng liên hệ KMTrend.';
-      return;
-    }
-
-    if (!leadForm.checkValidity()) {
-      event.preventDefault();
-      leadForm.reportValidity();
-      return;
-    }
-
-    isSending = true;
-    if (status) {
-      status.textContent = 'Đang gửi thông tin...';
-      status.classList.remove('is-error', 'is-success');
-      status.classList.add('is-sending');
-    }
-    if (submitButton) {
-      submitButton.disabled = true;
-      submitButton.classList.add('is-loading');
-    }
-
-    // Dự phòng cho trường hợp trình duyệt không phát sự kiện load của iframe.
-    submitTimeout = window.setTimeout(() => finishGoogleSubmit(false), 15000);
   });
 }
 
