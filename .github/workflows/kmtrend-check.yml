@@ -14,11 +14,11 @@ jobs:
           persist-credentials: false
       - run: |
           for attempt in {1..15}; do
-            curl -fsSL "https://kmtrend.com/dich-vu/" -o /tmp/home.html
-            if grep -q 'ai-chip.svg' /tmp/home.html; then break; fi
+            curl -fsSL "https://kmtrend.com/bai-viet/" -o /tmp/home.html
+            if grep -q 'blog-topic' /tmp/home.html; then break; fi
             sleep 12
           done
-          grep -q 'ai-chip.svg' /tmp/home.html
+          grep -q 'blog-topic' /tmp/home.html
           curl -fsSL https://kmtrend.com/assets/kmtrend-horizontal-v6.webp -o /tmp/logo.webp
           test "$(wc -c </tmp/logo.webp)" = 25090
           curl -fsSL https://kmtrend.com/assets/kmtrend-square-v6.webp -o /tmp/foot.webp
@@ -98,6 +98,16 @@ jobs:
                   if(!t.url().endsWith('/dich-vu/#technology'))errors.push('service nav');
                 }
                 if(path==='/bai-viet/'){
+                  if(await t.locator('.blog-hub-stats,.blog-card time').count()) errors.push('old stats');
+                  for(const width of [375,1440]){
+                    await t.setViewportSize({width,height:844});
+                    if(await t.locator('.blog-toolbar-inner').evaluate(e=>e.offsetHeight>185))errors.push('toolbar height');
+                    for(const value of await t.locator('#blog-topic option').evaluateAll(es=>es.map(e=>e.value))){
+                      await t.selectOption('#blog-topic',value);
+                      if(!await t.locator('[data-blog-card]:visible').evaluateAll((es,v)=>es.length>0&&es.every(e=>v==='all'||e.dataset.category===v),value)) errors.push(['topic',value]);
+                    }
+                    await t.selectOption('#blog-topic','all');
+                  }
                   await t.fill('#blog-search','tu khoa phu dinh');
                   if(!await t.locator('[data-blog-card]:visible').count())errors.push('search');
                   await t.fill('#blog-search','');
