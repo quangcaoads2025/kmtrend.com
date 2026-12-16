@@ -1,0 +1,58 @@
+name: Check Facebook article and cover
+on:
+  push:
+    branches: [audit/fb-security-post-1612]
+permissions:
+  contents: read
+jobs:
+  chrome:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: |
+
+          node --check assets/app.js
+          npm install --prefix "$RUNNER_TEMP" --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+          NODE_PATH="$RUNNER_TEMP/node_modules" node <<'JS'
+          const {chromium}=require('playwright-core'),assert=require('node:assert/strict'),fs=require('fs');
+          (async()=>{
+            const host='https://kmtrend.com',index=require('./assets/km-search-1216.json'),urls=["/","/gioi-thieu/","/dich-vu/","/mang-xa-hoi/","/quy-trinh/","/du-an/","/bai-viet/"],links=new Set(),issues=[];
+            const b=await chromium.launch({channel:'chrome'});
+            try{
+              const p=await b.newPage();
+              p.on('pageerror',e=>issues.push(e.message));
+              await p.route('**/*',r=>r.request().url().startsWith(host+'/')?r.continue():r.abort());
+              const path='/bai-viet/tai-khoan-facebook-bi-khoa/';
+              for(let f of ['sitemap.xml','rss.xml','assets/km-search-1216.json','assets/article-thumbs/tai-khoan-facebook-bi-khoa.webp','assets/articles/tai-khoan-facebook-bi-khoa.webp']){
+                const r=await fetch(host+'/'+f);assert.ok(r.ok&&Buffer.from(await r.arrayBuffer()).equals(fs.readFileSync(f)),f);
+              }
+              for(let width of [375,768,1440]){
+                await p.setViewportSize({width,height:900});
+                await p.goto(host+'/bai-viet/');
+                const cards=p.locator('article[data-blog-card]');
+                assert.equal(await cards.count(),101);
+                assert.equal(await cards.first().locator('h2 a').getAttribute('href'),path);
+                await cards.first().locator('img').evaluate(i=>i.decode());
+                await p.locator('#blog-topic').selectOption('bao-mat-facebook');
+                await p.locator('[data-blog-search]').fill('facebook bi khoa');
+                await p.locator('[data-blog-card]:visible').first().waitFor({timeout:4500});
+                assert.equal(await p.locator('[data-blog-card]:visible').count(),1);
+                await cards.first().locator('h2 a').click({timeout:5000});
+                await p.waitForURL(host+path);
+                await p.locator('.article-cover img').evaluate(i=>i.decode());
+                const data=await p.evaluate(async()=>{
+                  await document.fonts.ready;
+                  const sel=s=>document.querySelector(s),j=JSON.parse(sel('script[type="application/ld+json"]').textContent);
+                  return [document.documentElement.scrollWidth<=innerWidth+1,document.querySelectorAll('h1').length===1,sel('h1').innerText===j.headline,document.querySelectorAll('figure.km-notice').length===3,sel('link[rel=canonical]').href===j.mainEntityOfPage['@id'],j.image.url===sel('meta[property="og:image"]').content,Array.from(document.querySelectorAll('.article-toc a')).every(x=>document.getElementById(x.hash.slice(1)))]
+                });
+                if(!data.every(Boolean))issues.push([width,data]);
+                await p.locator('.article-faq summary').first().click({timeout:5000});
+                assert.ok(await p.locator('.article-faq details[open] p').first().isVisible());
+              }
+              console.log('ISSUES',JSON.stringify(issues));assert.equal(issues.length,0)
+            }finally{await b.close()}
+          })()
+          JS
