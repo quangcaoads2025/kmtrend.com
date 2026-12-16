@@ -15,12 +15,14 @@ jobs:
       - run: |
           for attempt in {1..15}; do
             curl -fsSL "https://kmtrend.com/mang-xa-hoi/" -o /tmp/home.html
-            if grep -q '20261216-menu5' /tmp/home.html; then break; fi
+            if grep -q '20261216-brand6' /tmp/home.html; then break; fi
             sleep 12
           done
-          grep -q '20261216-menu5' /tmp/home.html
-          curl -fsSL https://kmtrend.com/assets/kmtrend-brand-original.webp -o /tmp/logo.webp
-          test "$(wc -c </tmp/logo.webp)" = 43280
+          grep -q '20261216-brand6' /tmp/home.html
+          curl -fsSL https://kmtrend.com/assets/kmtrend-horizontal-v6.webp -o /tmp/logo.webp
+          test "$(wc -c </tmp/logo.webp)" = 25090
+          curl -fsSL https://kmtrend.com/assets/kmtrend-square-v6.webp -o /tmp/foot.webp
+          test "$(wc -c </tmp/foot.webp)" = 42342
           cd "$RUNNER_TEMP"
           npm install --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
           node <<'JS'
@@ -36,8 +38,8 @@ jobs:
                 const path=urls.shift();
                 const response=await t.goto('https://kmtrend.com'+path);
                 if(!response.ok())errors.push(path);
-                if(path==='/' && await t.locator('.footer-contact-column small').first().evaluate(el=>getComputedStyle(el).color)!=='rgb(81, 93, 112)') errors.push('footer color');
-                if(!await t.locator('script[src*="20261216-menu5"]').count())errors.push(['old',path]);
+                if(path==='/' && await t.locator('.footer-contact-column small').first().evaluate(el=>getComputedStyle(el).color)!=='rgb(82, 100, 123)') errors.push('footer color');
+                if(!await t.locator('script[src*="20261216-brand6"]').count())errors.push(['old',path]);
                 if(await t.locator('meta[name="twitter:description"]').count()!==1)errors.push(['twitter',path]);
                 const broken=await t.evaluate(()=>[...document.images].filter(i=>i.complete&&i.naturalWidth===0&&i.loading!=='lazy').map(i=>i.src));
                 if(broken.length) errors.push(broken);
@@ -102,10 +104,15 @@ jobs:
                   await t.setViewportSize({width,height:width===768?360:850});
                   const issues=await t.evaluate(()=>{
                     let problems=[];
+                    const mark=document.querySelector('.footer-brand-logo'),cta=document.querySelector('.footer-contact-button'),reg=document.querySelector('.floating-register-text strong');
+                    if(!getComputedStyle(mark).backgroundImage.includes('kmtrend-square-v6')||mark.clientHeight<110)problems.push('footer logo');
+                    if(!cta||cta.scrollWidth>cta.clientWidth+1||cta.clientHeight>52||getComputedStyle(cta).whiteSpace!=='nowrap')problems.push('footer CTA');
+                    if(parseFloat(getComputedStyle(reg).fontSize)<15||getComputedStyle(reg).color!=='rgb(255, 255, 255)')problems.push('floating label');
+                    
                     const items=['.premium-brand','.premium-main-nav','.km-open','.km-call','.km-register','.menu-toggle'].map(s=>document.querySelector(s).getBoundingClientRect()).filter(r=>r.width>0);
                     if(items.some((r,i)=>r.left<0||r.right>innerWidth+1||i>0&&items[i-1].right>r.left+1))problems.push('header overlap');
                     if(document.querySelector('.km-call').getAttribute('href')!=='tel:0848525352')problems.push('hotline');
-                    if(!getComputedStyle(document.querySelector('.premium-brand'),'::before').backgroundImage.includes('kmtrend-brand-original'))problems.push('logo');
+                    if(!getComputedStyle(document.querySelector('.premium-brand'),'::before').backgroundImage.includes('kmtrend-horizontal-v6'))problems.push('logo');
                     if(document.documentElement.scrollWidth>innerWidth+1)problems.push('overflow '+document.documentElement.scrollWidth);
                     if(document.querySelectorAll('h1').length!==1)problems.push('heading');
                     let btn=document.querySelector('.menu-toggle'),nav=document.querySelector('.main-nav');
