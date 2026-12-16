@@ -1,15 +1,20 @@
 const services = ["Facebook Ads","Google Ads","TikTok Ads","Zalo Ads","Sàn TMĐT","Website & phần mềm","Dịch vụ mạng xã hội","Quảng cáo đa nền tảng","Website & Landing Page","Nội dung & Mạng xã hội","AI & Automation","Đo lường & Dữ liệu","Khác"];
-const reply = (status,extra={})=>Response.json({ok:status===200,...extra},{status,headers:{'Cache-Control':'no-store'}});
 export default {
   async fetch(req,env) {
     const url=new URL(req.url);
-    if(url.pathname!='/api/leads' || !['kmtrend.com','www.kmtrend.com'].includes(url.hostname)) return reply(404);
+    const origin=req.headers.get('Origin');
+    if(!['https://kmtrend.com','https://www.kmtrend.com'].includes(origin))return new Response(null,{status:403});
+    const headers={'Cache-Control':'no-store','Access-Control-Allow-Origin':origin,'Vary':'Origin',
+      'Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type'};
+    const reply=(status,extra={})=>Response.json({ok:status===200,...extra},{status,headers});
+    if(url.pathname!='/api/leads') return reply(404);
+    if(req.method==='OPTIONS')return new Response(null,{status:204,headers});
     const {APPS_SCRIPT_URL, SHEETS_SECRET, TURNSTILE_SITE_KEY, TURNSTILE_SECRET_KEY}=env;
     if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(APPS_SCRIPT_URL) ||
        !SHEETS_SECRET || SHEETS_SECRET.length<32 || !TURNSTILE_SITE_KEY || !TURNSTILE_SECRET_KEY) return reply(503);
     if(req.method==='GET') return reply(200,{sitekey:TURNSTILE_SITE_KEY});
     if(req.method!=='POST') return reply(405);
-    if(req.headers.get('Origin')!==url.origin || !req.headers.get('Content-Type')?.startsWith('application/json')) return reply(403);
+    if(!req.headers.get('Content-Type')?.startsWith('application/json')) return reply(403);
     if(Number(req.headers.get('Content-Length'))>10000) return reply(413);
     const data=await req.json().catch(()=>null);
     if(!data || data.website || typeof data.token!=='string' || !data.token || data.token.length>2048) return reply(400);
@@ -23,7 +28,7 @@ export default {
         signal:AbortSignal.timeout(6000)
       });
       const test=await verification.json();
-      if(!verification.ok||!test.success||test.hostname!==url.hostname||test.action!=='lead')return reply(403);
+      if(!verification.ok||!test.success||test.hostname!==new URL(origin).hostname||test.action!=='lead')return reply(403);
       const response=await fetch(APPS_SCRIPT_URL,{method:'POST',headers:{'Content-Type':'application/json'},
         body:JSON.stringify({secret:SHEETS_SECRET,name:name.trim(),phone,service,message:message.trim()}),
         signal:AbortSignal.timeout(16000)});

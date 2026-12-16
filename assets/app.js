@@ -42,7 +42,7 @@ if (leadForm) {
     const data = Object.fromEntries(new FormData(leadForm));
     let note;
     try {
-      const res = await fetch('/api/leads', {
+      const res = await fetch('https://kmtrend-leads.quangcaoads2025.workers.dev/api/leads', {
         method:'POST', headers:{'Content-Type':'application/json'},
         body:JSON.stringify({...data,token}), signal:AbortSignal.timeout(25000)
       });
@@ -62,7 +62,7 @@ if (leadForm) {
     }
   });
   update('', 'Đang xác minh…');
-  fetch('/api/leads',{signal:AbortSignal.timeout(10000)}).then(r=>r.json()).then(({sitekey})=>{
+  fetch('https://kmtrend-leads.quangcaoads2025.workers.dev/api/leads',{signal:AbortSignal.timeout(10000)}).then(r=>r.json()).then(({sitekey})=>{
     if (!sitekey) throw Error();
     const script = document.createElement('script');
     script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
