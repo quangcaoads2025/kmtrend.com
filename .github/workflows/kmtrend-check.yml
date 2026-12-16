@@ -14,11 +14,11 @@ jobs:
           persist-credentials: false
       - run: |
           for attempt in {1..15}; do
-            curl -fsSL "https://kmtrend.com/assets/site.css?v=20261216-nav-form" -o /tmp/home.html
-            if grep -q '#515d70!important' /tmp/home.html; then break; fi
+            curl -fsSL "https://kmtrend.com/assets/site.css?v=20261216-light3" -o /tmp/home.html
+            if grep -q 'brandRailMove 23s' /tmp/home.html; then break; fi
             sleep 12
           done
-          grep -q '#515d70!important' /tmp/home.html
+          grep -q 'brandRailMove 23s' /tmp/home.html
           cd "$RUNNER_TEMP"
           npm install --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
           node <<'JS'
@@ -35,12 +35,32 @@ jobs:
                 const response=await t.goto('https://kmtrend.com'+path);
                 if(!response.ok())errors.push(path);
                 if(path==='/' && await t.locator('.footer-contact-column small').first().evaluate(el=>getComputedStyle(el).color)!=='rgb(81, 93, 112)') errors.push('footer color');
-                if(!await t.locator('script[src*="20261216-nav-form"]').count())errors.push(['old',path]);
+                if(!await t.locator('script[src*="20261216-light3"]').count())errors.push(['old',path]);
                 if(await t.locator('meta[name="twitter:description"]').count()!==1)errors.push(['twitter',path]);
                 const broken=await t.evaluate(()=>[...document.images].filter(i=>i.complete&&i.naturalWidth===0&&i.loading!=='lazy').map(i=>i.src));
                 if(broken.length) errors.push(broken);
                 if(path==='/')console.log('Headers',Object.keys(response.headers()).filter(k=>/content-security|strict-transport|x-frame|referrer-policy|x-content/.test(k)));
                 await t.setViewportSize({width:390,height:844});
+                if(path==='/'){
+                  for(let width of [390,1440]){
+                    await t.setViewportSize({width,height:850});
+                    const track=t.locator('.brand-rail-track'),ctrl=t.locator('.rail-toggle');
+                    await t.locator('.brand-rail').hover();
+                    const sample=()=>track.evaluate(el=>el.getBoundingClientRect().x);
+                    const diff=async()=>{let x=await sample();await t.waitForTimeout(480);return Math.abs(await sample()-x)};
+                    let running=await diff();await ctrl.click();let paused=await diff();await ctrl.click();let resumed=await diff();
+                    console.log('rail',width,running,paused,resumed);
+                    if(running<5||paused>1||resumed<5)errors.push('rail');
+                    await t.emulateMedia({reducedMotion:'reduce'});await t.waitForTimeout(100);
+                    if(await diff()>1)errors.push('motion');
+                    await ctrl.click();if(await diff()<5)errors.push('manual start');
+                    await t.emulateMedia({reducedMotion:'no-preference'});
+                    for(const tab of await t.locator('.social-tab').all()){
+                      await tab.click();if(await t.locator('.social-panel:visible').count()!==1)errors.push('social');
+                    }
+                  }
+                }
+                if(path.split('/').length<=3)console.log('colors',path,await t.evaluate(()=>[...document.querySelectorAll('.social-heading h2,.social-panel.active h3,.process-card h3,.contact-copy h2,.contact-copy h1,.policy-hero h1,.premium-header-cta')].map(e=>getComputedStyle(e).color).join(' ')));
                 if(path==='/dich-vu/'){
                   await t.locator('a[href="/dich-vu/#technology"]').first().click({timeout:4000});
                   if(!t.url().endsWith('/dich-vu/#technology'))errors.push('service nav');
@@ -91,7 +111,7 @@ jobs:
           npm install --ignore-scripts --no-audit --no-fund lighthouse@12.8.2
           cd "$GITHUB_WORKSPACE"
           curl -fsSL https://kmtrend.com/robots.txt && curl -fsSL https://kmtrend.com/sitemap.xml -o /tmp/sitemap.xml
-          for target in https://kmtrend.com/; do
+          for target in https://kmtrend.com/ https://kmtrend.com/mang-xa-hoi/ https://kmtrend.com/lien-he/ https://kmtrend.com/quy-trinh/ https://kmtrend.com/chinh-sach-bao-mat/; do
             "$RUNNER_TEMP/node_modules/.bin/lighthouse" "$target" --chrome-flags="--headless --no-sandbox" --quiet --output=json --output-path=/tmp/km.json
-            node -e "let r=require('/tmp/km.json');console.log(r.requestedUrl,Object.values(r.categories).map(x=>[x.title,x.score]),r.audits['largest-contentful-paint'].displayValue,r.audits['cumulative-layout-shift'].displayValue,r.categories.accessibility.auditRefs.filter(x=>r.audits[x.id].score===0).map(x=>x.id))"
+            node -e "let r=require('/tmp/km.json');console.log(r.requestedUrl,Object.values(r.categories).map(x=>[x.title,x.score]),r.audits['largest-contentful-paint'].displayValue,r.audits['cumulative-layout-shift'].displayValue,r.categories.accessibility.auditRefs.filter(x=>r.audits[x.id].score===0).map(x=>x.id),JSON.stringify(r.audits['color-contrast'].details.items.slice(0,4).map(x=>[x.node.selector,x.node.explanation])))"
           done
