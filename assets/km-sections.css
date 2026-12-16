@@ -2,7 +2,7 @@
 .km-wrap{width:min(1180px,92%);margin:auto;padding:clamp(36px,5vw,76px) 0;color:#122342}
 .km-pair{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(26px,5vw,74px)}
 .km-wrap .km-label,.km-reach .km-label{display:block;font-size:13px;line-height:1.5;font-weight:800;text-transform:uppercase;letter-spacing:.105em;color:#a33414;margin-bottom:14px}
-.km-wrap h1,.km-wrap h2,.km-reach :is(h1,h2){font-weight:800;letter-spacing:-.035em;line-height:1.17;color:#132647;font-size:clamp(32px,3.65vw,54px);margin:0;text-wrap:balance}
+.km-wrap h1,.km-wrap h2,.km-reach :is(h1,h2){font-weight:800;letter-spacing:normal;line-height:1.22;color:#132647;font-size:clamp(32px,3.65vw,54px);margin:0;text-wrap:balance}
 .km-wrap h1 span{color:#b83912}
 .km-wrap h2,.km-reach :is(h1,h2){font-size:clamp(28px,2.75vw,39px)}
 .km-wrap p,.km-reach p{font-size:17px;line-height:1.7;color:#425570;max-width:65ch;margin:18px 0 0}
@@ -13,7 +13,7 @@
 .km-three{grid-template-columns:repeat(3,1fr)}
 .km-steps li{padding:24px;border:1px solid #dae3ef;border-radius:18px;background:white;box-shadow:0 9px 24px #11234508}
 .km-steps b{font-size:15px;color:#ab3618;background:#fff1e9;padding:8px 12px;border-radius:12px;display:inline-block}
-.km-steps :is(h2,h3){color:#122342;font-size:21px;line-height:1.32;font-weight:750;letter-spacing:-.02em;margin:18px 0 0}
+.km-steps :is(h2,h3){color:#122342;font-size:21px;line-height:1.32;font-weight:750;letter-spacing:normal;margin:18px 0 0}
 .km-steps p{font-size:16px;margin-top:10px}
 .km-steps a,.km-wrap p a{display:inline-block;font-size:16px;font-weight:700;color:#234fa0;text-decoration:underline;text-underline-offset:4px}
 .km-steps a{margin-top:18px}
@@ -33,3 +33,7 @@ a.km-channel:hover{color:#ffc6a3;text-decoration:underline}
 @media(max-width:1020px){.km-steps{grid-template-columns:1fr 1fr}.km-three li:last-child{grid-column:1/-1}}
 @media(max-width:760px){.km-pair{grid-template-columns:1fr}.km-photo{aspect-ratio:1.95}.km-wrap p{font-size:16px}.km-steps{margin-top:25px;gap:14px}.km-reach{padding:24px}.km-channel{font-size:15px;gap:10px}}
 @media(max-width:600px){.km-steps{grid-template-columns:1fr}.km-steps li{padding:20px}.km-steps :is(h2,h3){margin-top:12px}.km-wrap{width:90%}}
+
+.projects-page .km-wrap{--display:clamp(26px,3vw,38px)}
+.about-page .km-wrap h1{font-size:clamp(24px,6.9vw,44px)}
+@media(min-width:761px){.about-page .km-wrap h1{font-size:clamp(26px,3.55vw,44px)}}
