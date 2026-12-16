@@ -1,0 +1,19 @@
+name: KMTrend lead form checks
+on:
+  push:
+    branches: [feature/sheets-leads]
+permissions:
+  contents: read
+jobs:
+  forms:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: |
+          node --check assets/app.js
+          node .github/tests/leads.mjs
+          npm install --prefix "$RUNNER_TEMP" --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+          NODE_PATH="$RUNNER_TEMP/node_modules" node .github/tests/forms.cjs

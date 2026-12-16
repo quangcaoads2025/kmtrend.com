@@ -16,12 +16,27 @@ export default {
     if(req.method!=='POST') return reply(405);
     if(!req.headers.get('Content-Type')?.startsWith('application/json')) return reply(403);
     if(Number(req.headers.get('Content-Length'))>10000) return reply(413);
-    const data=await req.json().catch(()=>null);
+    const reader=req.body?.getReader();
+    if (!reader) return reply(400);
+    let data;
+    try {
+      const decoder=new TextDecoder('utf-8',{fatal:true});
+      let body='', size=0;
+      for (;;) {
+        const {done,value}=await reader.read();
+        if (done) break;
+        size+=value.byteLength;
+        if (size>10000) { await reader.cancel(); return reply(413); }
+        body+=decoder.decode(value,{stream:true});
+      }
+      data=JSON.parse(body+decoder.decode());
+    } catch { return reply(400); }
     if(!data || data.website || typeof data.token!=='string' || !data.token || data.token.length>2048) return reply(400);
-    const {name,phone,service,message}=data;
+    const {name,phone,service,message,source}=data;
+    if (!['/','/mang-xa-hoi/','/quy-trinh/','/lien-he/'].includes(source)) return reply(400);
     if(typeof name!=='string'|| !/^[\p{L}\p{M} .'’\-]{2,80}$/u.test(name.trim()) ||
        !/\p{L}.*\p{L}/u.test(name) || typeof phone!=='string'|| !/^0[35789]\d{8}$/.test(phone) ||
-       !services.includes(service)|| typeof message!=='string'||message.length>1500) return reply(400);
+       !(source==='/lien-he/' ? services.slice(7) : services.slice(0,7)).includes(service)|| typeof message!=='string'||message.length>1500) return reply(400);
     try {
       const verification=await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify',{
         method:'POST',body:new URLSearchParams({secret:TURNSTILE_SECRET_KEY,response:data.token}),
@@ -30,10 +45,10 @@ export default {
       const test=await verification.json();
       if(!verification.ok||!test.success||test.hostname!==new URL(origin).hostname||test.action!=='lead')return reply(403);
       const response=await fetch(APPS_SCRIPT_URL,{method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({secret:SHEETS_SECRET,name:name.trim(),phone,service,message:message.trim()}),
+        body:JSON.stringify({secret:SHEETS_SECRET,name:name.trim(),phone,service,source,message:message.trim()}),
         signal:AbortSignal.timeout(16000)});
       const result=await response.json();
-      return reply(response.ok && result.ok===true?200:result.duplicate?429:502);
+      return reply(response.ok && result.ok===true && result.verified===true?200:result.duplicate?429:502);
     }catch{return reply(502)}
   }
 };

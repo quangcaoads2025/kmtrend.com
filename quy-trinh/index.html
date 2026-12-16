@@ -137,14 +137,14 @@
 </div>
 <form accept-charset="UTF-8" action="https://kmtrend-leads.quangcaoads2025.workers.dev/api/leads" class="lead-form" id="leadForm" method="POST">
 <label>Họ và tên
-        <input autocomplete="name" name="name" placeholder="KMTrend.com" required="" type="text"/>
+        <input autocomplete="name" name="name" maxlength="80" minlength="2" placeholder="Nhập họ và tên của bạn" required="" type="text"/>
 </label>
 <div class="form-row">
 <label>Số điện thoại
-          <input autocomplete="tel" inputmode="numeric" maxlength="10" minlength="10" name="phone" pattern="0[0-9]{9}" placeholder="Nhập đúng 10 số, bắt đầu bằng 0" required="" title="Số điện thoại phải gồm đúng 10 chữ số và bắt đầu bằng số 0" type="tel"/>
+          <input autocomplete="tel" inputmode="numeric" maxlength="10" minlength="10" name="phone" pattern="0[35789][0-9]{8}" placeholder="Nhập đúng 10 số, bắt đầu bằng 0" required="" title="Nhập số di động 10 chữ số bắt đầu bằng 03, 05, 07, 08 hoặc 09" type="tel"/>
 </label>
 <label>Dịch vụ quan tâm
-          <select name="service">
+          <select name="service" required><option value="" selected disabled>Chọn dịch vụ</option>
 <option>Facebook Ads</option>
 <option>Google Ads</option>
 <option>TikTok Ads</option>
@@ -156,7 +156,7 @@
 </label>
 </div>
 <label>Nội dung
-        <textarea name="message" placeholder="Mô tả ngắn về sản phẩm/dịch vụ của bạn..." rows="4"></textarea>
+        <textarea name="message" maxlength="1500" placeholder="Mô tả ngắn về sản phẩm/dịch vụ của bạn..." rows="4"></textarea>
 </label>
 <input hidden name="website" autocomplete="off" tabindex="-1"><div id="bot-check"></div><button disabled type="submit">Gửi yêu cầu tư vấn <span>⌁</span></button>
 <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
@@ -219,6 +219,6 @@
 <svg aria-hidden="true" fill="none" viewbox="0 0 24 24"><path d="m6 14 6-6 6 6"></path></svg>
 </button>
 </nav>
-<script defer="" src="/assets/app.js?v=leads1"></script>
+<script defer="" src="/assets/app.js?v=leads2"></script>
 </body>
 </html>

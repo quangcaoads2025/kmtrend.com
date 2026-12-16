@@ -23,7 +23,16 @@ if (menuButton && mainNav) {
 }
 
 const leadForm = document.getElementById('leadForm');
-if (leadForm) {
+if (leadForm && leadForm.querySelector('#bot-check')) {
+  const endpoint = leadForm.action;
+  const source = location.pathname.replace(/index\.html$/, '');
+  const fullName = leadForm.elements.namedItem('name');
+  const validateName = () => {
+    const name = fullName.value.trim();
+    const valid = /^[\p{L}\p{M} .'’\-]{2,80}$/u.test(name) && /\p{L}.*\p{L}/u.test(name);
+    fullName.setCustomValidity(valid ? '' : 'Vui lòng nhập họ tên có ít nhất hai chữ cái.');
+  };
+  fullName.addEventListener('input', validateName);
   const status = document.getElementById('formStatus');
   const button = leadForm.querySelector('button[type=submit]');
   const check = document.getElementById('bot-check');
@@ -33,18 +42,22 @@ if (leadForm) {
     token = value;
     button.disabled = busy || !token;
     status.textContent = note;
+    status.classList.remove('is-success', 'is-error', 'is-sending');
+    if (note) status.classList.add(note.startsWith('Đang') ? 'is-sending' :
+      note.startsWith('KMTrend đã') ? 'is-success' : 'is-error');
   };
   leadForm.addEventListener('submit', async event => {
     event.preventDefault();
+    validateName();
     if (!token || busy || !leadForm.reportValidity()) return;
     busy = true;
     update(token, 'Đang gửi yêu cầu…');
     const data = Object.fromEntries(new FormData(leadForm));
     let note;
     try {
-      const res = await fetch('https://kmtrend-leads.quangcaoads2025.workers.dev/api/leads', {
+      const res = await fetch(endpoint, {
         method:'POST', headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({...data,token}), signal:AbortSignal.timeout(25000)
+        body:JSON.stringify({...data,source,token}), signal:AbortSignal.timeout(25000)
       });
       const result = await res.json();
       if (res.ok && result.ok === true) {
@@ -58,23 +71,28 @@ if (leadForm) {
     } finally {
       busy = false;
       update('', note);
-      window.turnstile.reset(widget);
+      if (widget !== undefined) window.turnstile.reset(widget);
     }
   });
   update('', 'Đang xác minh…');
-  fetch('https://kmtrend-leads.quangcaoads2025.workers.dev/api/leads',{signal:AbortSignal.timeout(10000)}).then(r=>r.json()).then(({sitekey})=>{
+  fetch(endpoint,{signal:AbortSignal.timeout(10000)}).then(r=>r.json()).then(({sitekey})=>{
     if (!sitekey) throw Error();
     const script = document.createElement('script');
     script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
     script.onerror=()=>update('',unavailable);
-    script.onload=()=>window.turnstile.ready(()=>{
+    script.onload=()=>{
+      if (!window.turnstile) return update('', unavailable);
+      window.turnstile.ready(()=>{
+      try {
       widget=window.turnstile.render(check,{
         sitekey,action:'lead',size:'flexible',theme:'light',language:'vi',
         callback:value=>update(value,status.textContent==='Đang xác minh…' || status.textContent===unavailable ? '' : status.textContent),
         'expired-callback':()=>update('','Đang xác minh…'),
         'error-callback':()=>update('',unavailable)
       });
-    });
+      } catch { update('', unavailable); }
+      });
+    };
     document.head.append(script);
   }).catch(()=>update('',unavailable));
 }
