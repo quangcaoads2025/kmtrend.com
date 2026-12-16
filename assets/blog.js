@@ -1,6 +1,6 @@
 (() => {
   const searchInput = document.querySelector('[data-blog-search]');
-  const filterButtons = Array.from(document.querySelectorAll('[data-blog-filter]'));
+  const topic = document.querySelector('#blog-topic');
   const cards = Array.from(document.querySelectorAll('[data-blog-card]'));
   const resultCount = document.querySelector('[data-blog-count]');
   const emptyState = document.querySelector('[data-blog-empty]');
@@ -9,7 +9,7 @@
   if (cards.length === 0) return;
 
   const PAGE_SIZE = 9;
-  let activeCategory = 'all';
+  let activeCategory = topic?.value || 'all';
   let currentPage = 1;
 
   function normalizeText(value) {
@@ -93,23 +93,15 @@
       setCardVisible(card, true);
     });
 
-    if (resultCount) resultCount.textContent = String(matchingCards.length);
+    if (resultCount) resultCount.textContent = activeCategory === 'all' && !searchInput.value.trim() ? 'Thư viện bài viết' : matchingCards.length + ' bài viết phù hợp';
     if (emptyState) emptyState.hidden = matchingCards.length !== 0;
     renderPagination(pageCount);
   }
 
-  filterButtons.forEach((button) => {
-    button.addEventListener('click', () => {
-      filterButtons.forEach((item) => {
-        item.classList.remove('is-active');
-        item.removeAttribute('aria-pressed');
-      });
-      button.classList.add('is-active');
-      button.setAttribute('aria-pressed', 'true');
-      activeCategory = button.dataset.blogFilter || 'all';
-      currentPage = 1;
-      render();
-    });
+  topic?.addEventListener('change', () => {
+    activeCategory = topic.value;
+    currentPage = 1;
+    render();
   });
 
   searchInput?.addEventListener('input', () => {
