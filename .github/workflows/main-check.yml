@@ -1,0 +1,70 @@
+name: Check 100 KMTrend covers
+on:
+  push:
+    branches: [verify/all-covers-1612]
+permissions:
+  contents: read
+jobs:
+  chrome:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/dev/null 2>&1 &
+          node --check assets/app.js
+          npm install --prefix "$RUNNER_TEMP" --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+          NODE_PATH="$RUNNER_TEMP/node_modules" node <<'JS'
+          const {chromium}=require('playwright-core'),assert=require('node:assert/strict');
+          (async()=>{
+            const b=await chromium.launch({channel:'chrome'});
+            const issues=[];
+            try{
+              const p=await b.newPage();
+              p.on('pageerror',e=>issues.push(e.message));
+              await p.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:8765/')?r.continue():r.abort());
+              const host='http://127.0.0.1:8765',fs=require('node:fs');
+              const xml=fs.readFileSync('sitemap.xml','utf8');
+              const paths=Array.from(xml.matchAll(/<loc>(.*?)<\/loc>/g),m=>new URL(m[1]).pathname).filter(path=>path.startsWith('/bai-viet/')&&path!='/bai-viet/');
+              const names=Array.from(xml.matchAll(/<image:loc>(.*?)<\/image:loc>/g),m=>new URL(m[1]).pathname.split('/').pop());
+              assert.equal(paths.length,100);assert.equal(new Set(names).size,100);
+              const assets=[];
+              for(const folder of ['articles','article-thumbs']){
+                const dir='assets/'+folder+'/';
+                assert.deepEqual(fs.readdirSync(dir).filter(x=>x.endsWith('.webp')).sort(),names.slice().sort());
+                for(const name of names)assets.push(dir+name);
+              }
+              for(let k=0;k<assets.length;k+=5)await Promise.all(assets.slice(k,k+5).map(async f=>{
+                const res=await fetch(host+'/'+f);
+                if(!res.ok||!res.headers.get('content-type').includes('image/webp')||!Buffer.from(await res.arrayBuffer()).equals(fs.readFileSync(f)))issues.push(['file',f]);
+              }));
+              for(const width of [390,1440]){
+                await p.setViewportSize({width,height:900});
+                for(const path of paths){
+                  await p.goto(host+path,{waitUntil:'domcontentloaded'});
+                  const data=await p.evaluate(async()=>{
+                    const img=document.querySelector('img[src*="/assets/articles/"]');
+                    await img.decode();
+                    const og=document.querySelector('meta[property="og:image"]').content,tw=document.querySelector('meta[name="twitter:image"]').content;
+                    const article=Array.from(document.querySelectorAll('script[type="application/ld+json"]')).map(t=>JSON.parse(t.textContent)).find(t=>t['@type']==='Article');
+                    return [img.naturalWidth>0,!!img.srcset,!!img.alt,img.clientWidth>0,og===tw,og===article.image.url,new URL(og).pathname===new URL(img.src).pathname,document.documentElement.scrollWidth<=innerWidth+1];
+                  });
+                  if(!data.every(Boolean)||!await p.locator('meta[property="og:image"]').evaluate((el,n)=>el.content.endsWith('/'+n),names[paths.indexOf(path)]))issues.push([path,width,data]);
+                }
+                await p.goto(host+'/bai-viet/');
+                const cards=p.locator('article[data-blog-card]');
+                for(let i=0;i<100;i++){
+                  if(i>0&&i%9===0)await p.locator('[data-blog-pagination]').getByText(String(i/9+1),{exact:true}).first().click({timeout:4500});
+                  const img=cards.nth(i).locator('img');
+                  await img.scrollIntoViewIfNeeded({timeout:5000});
+                  const r=await img.evaluate(async el=>{await el.decode();return [new URL(el.src).pathname.slice(1),el.naturalWidth,el.naturalHeight,el.alt]});
+                  if(r[0]!=='assets/article-thumbs/'+names[i]||r[1]!==640||r[2]!==360||!r[3])issues.push([i,width,r]);
+                }
+                console.log('COVERQA',width,'100 article images and 100 visible thumbnails tested');
+              }
+              console.log('ISSUES',JSON.stringify(issues));assert.equal(issues.length,0);
+            }finally{await b.close()}
+          })()
+          JS
