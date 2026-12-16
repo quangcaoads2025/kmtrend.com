@@ -1,7 +1,7 @@
 name: KMTrend responsive checks
 on:
   push:
-    branches: [audit/kmtrend-20261216]
+    branches: [design/light-ui-20261216]
 permissions:
   contents: read
 jobs:
@@ -30,6 +30,26 @@ jobs:
                 const response=await t.goto('http://127.0.0.1:8765'+path);
                 if(!response.ok())errors.push(path);
                 await t.setViewportSize({width:390,height:844});
+                if(path==='/'){
+                  for(let width of [390,1440]){
+                    await t.setViewportSize({width,height:850});
+                    const track=t.locator('.brand-rail-track'),ctrl=t.locator('.rail-toggle');
+                    await t.locator('.brand-rail').hover();
+                    const sample=()=>track.evaluate(el=>el.getBoundingClientRect().x);
+                    const diff=async()=>{let x=await sample();await t.waitForTimeout(480);return Math.abs(await sample()-x)};
+                    let running=await diff();await ctrl.click();let paused=await diff();await ctrl.click();let resumed=await diff();
+                    console.log('rail',width,running,paused,resumed);
+                    if(running<5||paused>1||resumed<5)errors.push('rail');
+                    await t.emulateMedia({reducedMotion:'reduce'});await t.waitForTimeout(100);
+                    if(await diff()>1)errors.push('motion');
+                    await ctrl.click();if(await diff()<5)errors.push('manual start');
+                    await t.emulateMedia({reducedMotion:'no-preference'});
+                    for(const tab of await t.locator('.social-tab').all()){
+                      await tab.click();if(await t.locator('.social-panel:visible').count()!==1)errors.push('social');
+                    }
+                  }
+                }
+                if(path.split('/').length<=3)console.log('colors',path,await t.evaluate(()=>[...document.querySelectorAll('.social-heading h2,.social-panel.active h3,.process-card h3,.contact-copy h2,.contact-copy h1,.policy-hero h1,.premium-header-cta')].map(e=>getComputedStyle(e).color).join(' ')));
                 if(path==='/dich-vu/'){
                   await t.locator('a[href="/dich-vu/#technology"]').first().click({timeout:4000});
                   if(!t.url().endsWith('/dich-vu/#technology'))errors.push('service nav');
