@@ -1,0 +1,19 @@
+name: Verify direct submissions from private runner
+on:
+  push:
+    branches: [verify/bound-sheets-1612]
+permissions:
+  contents: read
+jobs:
+  submissions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: |
+          node .github/tests/leads.mjs
+          python3 -m http.server 8765 --bind 127.0.0.1 >/dev/null 2>&1 &
+          npm install --prefix "$RUNNER_TEMP" --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+          NODE_PATH="$RUNNER_TEMP/node_modules" node .github/tests/direct.cjs
