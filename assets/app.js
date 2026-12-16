@@ -264,6 +264,11 @@ if (siteSearch) {
   });
   input.addEventListener('input',renderHits);
   input.addEventListener('keydown',e=>{
+    if (e.key==='Escape' && !e.isComposing) {
+      e.preventDefault();
+      siteSearch.close();
+      return;
+    }
     if (e.key==='Enter' && !e.isComposing) results.querySelector('a')?.click();
     if (e.key==='ArrowDown') {e.preventDefault(); results.querySelector('a')?.focus();}
   });
