@@ -1,0 +1,45 @@
+name: KMTrend public SEO checks
+on:
+  push:
+    branches: [audit/seo-baseline-1612]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        shard: [0,1,2,3,4,5,6,7]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: |
+          cp sitemap.xml "$RUNNER_TEMP/sitemap.xml"
+          cd "$RUNNER_TEMP"
+          npm install --no-audit --no-fund --ignore-scripts lighthouse@12.8.2
+          node --input-type=module <<'JS'
+          import lighthouse from 'lighthouse';
+          import {launch} from 'chrome-launcher';
+          import fs from 'node:fs';
+          const urls=[...fs.readFileSync('sitemap.xml','utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
+          const ch=await launch({chromeFlags:['--headless','--no-sandbox','--disable-dev-shm-usage']});
+          try{
+            for(let i=${{ matrix.shard }};i<urls.length;i+=8){
+              const url=urls[i]; if(!url.startsWith('https://kmtrend.com/'))throw Error();
+              for(const mode of i<9?['mobile','desktop']:['mobile']){
+                try{
+                  const resp=await fetch(url);
+                  const html=await resp.text();
+                  const config=mode==='desktop'?(await import('lighthouse/core/config/desktop-config.js')).default:undefined;
+                  const {lhr:r}=await lighthouse(url,{port:ch.port,logLevel:'silent',onlyCategories:i<9?['performance','seo','best-practices','accessibility']:['seo'],maxWaitForLoad:24000},config);
+                  const scores=['seo','performance','accessibility','best-practices'].map(k=>r.categories[k]?.score==null?null:Math.round(r.categories[k].score*100));
+                  console.log('KMRESULT',JSON.stringify([i,mode,resp.status,resp.headers.get('x-robots-tag'),html.match(/<title>(.*?)<\/title>/)?.[1],scores,r.audits['largest-contentful-paint']?.numericValue,r.audits['cumulative-layout-shift']?.numericValue,r.categories.seo.auditRefs.filter(x=>r.audits[x.id]?.score===0).map(x=>x.id),r.runtimeError?.code,r.finalDisplayedUrl]));
+                }catch(e){console.log('KMFAIL',i,mode,e.message.slice(0,110))}
+              }
+            }
+          }finally{await ch.kill()}
+          JS
