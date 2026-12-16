@@ -1,0 +1,52 @@
+name: Check KMTrend main layouts
+on:
+  push:
+    branches: [verify/cta-layout-1612]
+permissions:
+  contents: read
+jobs:
+  chrome:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/dev/null 2>&1 &
+          node --check assets/app.js
+          npm install --prefix "$RUNNER_TEMP" --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+          NODE_PATH="$RUNNER_TEMP/node_modules" node <<'JS'
+          const {chromium}=require('playwright-core'),assert=require('node:assert/strict');
+          (async()=>{
+            const b=await chromium.launch({channel:'chrome'});
+            const issues=[];
+            try{
+              const p=await b.newPage();
+              p.on('pageerror',e=>issues.push(e.message));
+              await p.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:8765/')?r.continue():r.abort());
+              for(const url of ["/","/gioi-thieu/","/dich-vu/","/mang-xa-hoi/","/quy-trinh/","/du-an/","/lien-he/","/bai-viet/","/chinh-sach-bao-mat/"]){
+                for(const width of [320,390,768,1024,1280,1440,1920]){
+                  await p.setViewportSize({width,height:900});
+                  await p.goto('http://127.0.0.1:8765'+url);
+                  const errors=await p.evaluate(()=>{
+                    const a=[];
+                    const all=q=>Array.from(document.querySelectorAll(q));
+                    if(document.documentElement.scrollWidth>innerWidth+1)a.push('overflow');
+                    if(all('h1').length!==1||!document.title||!all('link[rel=canonical]').length)a.push('head');
+                    all('script[type="application/ld+json"]').forEach(e=>JSON.parse(e.textContent));
+                    for(let e of all('.km-channel,.km-wrap h1,.km-steps li,.km-photo,.km-reach,#leadForm')){
+                      let r=e.getBoundingClientRect();
+                      if(!r.width||r.left<-1||r.right>innerWidth+1||e.scrollWidth>r.width+2)a.push([e.className,r.left,r.width,e.scrollWidth]);
+                      if(e.matches('img')&&!e.naturalWidth)a.push(e.src);
+                    }
+                    if(all('.km-reach').length&&(!document.querySelector('#leadForm')?.action?.endsWith('/exec')||all('.km-channel').length!==3))a.push('form');
+                    return a;
+                  });
+                  if(errors.length)issues.push([url,width,errors]);
+                }
+              }
+              console.log('ISSUES',JSON.stringify(issues));assert.equal(issues.length,0);
+            }finally{await b.close()}
+          })()
+          JS
