@@ -1,0 +1,97 @@
+name: Check KMTrend main layouts
+on:
+  push:
+    branches: [verify/mobile-wk2-1612]
+permissions:
+  contents: read
+jobs:
+  webkit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/dev/null 2>&1 &
+          node --check assets/app.js
+          npm install --prefix "$RUNNER_TEMP" --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+          "$RUNNER_TEMP/node_modules/.bin/playwright-core" install --with-deps webkit
+          NODE_PATH="$RUNNER_TEMP/node_modules" node <<'JS'
+          const {webkit}=require('playwright-core'),assert=require('node:assert/strict');
+          (async()=>{
+            const b=await webkit.launch();
+            const issues=[];
+            try{
+              const p=await b.newPage({hasTouch:true,isMobile:true});
+              p.on('pageerror',e=>issues.push(e.message));
+              await p.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:8765/')?r.continue():r.abort());
+              const fs=require('node:fs');
+              const urls=Array.from(fs.readFileSync('sitemap.xml','utf8').matchAll(/<loc>(.*?)<\/loc>/g),m=>new URL(m[1]).pathname).concat(['/404.html','/dich-vu.html','/gioi-thieu.html','/du-an.html','/bai-viet.html','/lien-he.html','/privacy.html']);
+              const totals={pages:0,widths:0,headings:0,orphans:0,cramped:0,overflow:0},samples=new Set(),overflow=new Set();
+              for(const [i,url] of urls.entries()){
+                await p.goto('http://127.0.0.1:8765'+url,{waitUntil:'domcontentloaded'});
+                await p.evaluate(async()=>{await document.fonts.ready;document.querySelectorAll('[hidden]').forEach(e=>{if(e.querySelector('h2,h3'))e.hidden=false})});
+                totals.pages++;
+                for(const width of (i<9||i>108?[375,390,430]:[390])){
+                  await p.setViewportSize({width,height:850});
+                  const r=await p.evaluate(()=>{
+                    const bad=[],lone=[],tight=[];
+                    let n=0;
+                    if(document.documentElement.scrollWidth>innerWidth+1)bad.push('page');
+                    for(const el of document.querySelectorAll('h1,h2,h3,h4,h5,h6')){
+                      const box=el.getBoundingClientRect(); if(!box.width||!box.height)continue;
+                      n++;
+                      const label=el.innerText.trim(),st=getComputedStyle(el);
+                      if(el.scrollWidth>el.clientWidth+2&&el.clientWidth||box.left<-2||box.right>innerWidth+2||el.clientHeight&&el.scrollHeight>el.clientHeight+3)bad.push(label.slice(0,46));
+                      if(parseFloat(st.letterSpacing)/parseFloat(st.fontSize)<-.035)tight.push(label.slice(0,44));
+                      if(box.height<1.4*parseFloat(st.lineHeight))continue;
+                      const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),range=new Range(),lines=[];
+                      let t;while(t=walker.nextNode())for(const m of t.data.matchAll(/\S+/gu)){
+                        range.setStart(t,m.index);range.setEnd(t,m.index+m[0].length);
+                        const rc=range.getBoundingClientRect();if(!rc.width)continue;
+                        const top=Math.round(rc.y);
+                        if(!lines.length||Math.abs(lines.at(-1).top-top)>6)lines.push({top,words:[]});
+                        lines.at(-1).words.push(m[0]);
+                      }
+                      if(lines.length>1&&lines.at(-1).words.length===1&&lines.at(-1).words[0].length<9)lone.push(label.slice(0,62)+' / '+lines.at(-1).words[0]);
+                    }
+                    return {bad,lone,tight,n};
+                  });
+                  totals.widths++;totals.headings+=r.n;totals.orphans+=r.lone.length;totals.cramped+=r.tight.length;totals.overflow+=r.bad.length;
+                  for(const s of r.lone)samples.add(i+" "+width+" "+s); for(const t of r.tight)samples.add(i+" TIGHT "+t);for(const s of r.bad)overflow.add([i,width,s].join(' '));
+                }
+              }
+              console.log('HEADQA',JSON.stringify(totals));console.log('OVERFLOW',JSON.stringify([...overflow].slice(0,12)));
+              for(let i=0;i<Math.min(samples.size,100);i+=10)console.log('LONE',JSON.stringify([...samples].slice(i,i+10)));
+              for(const url of ['/','/dich-vu/']){
+                for(const width of [375,390]){
+                  await p.setViewportSize({width,height:860});
+                  await p.goto('http://127.0.0.1:8765'+url);
+                  await p.mouse.move(0,0);
+                  const strip=p.locator('[data-auto-strip]');
+                  await strip.scrollIntoViewIfNeeded();
+                  const before=await strip.evaluate(el=>el.scrollLeft);
+                  await p.waitForTimeout(800);
+                  const info=await strip.evaluate(el=>[el.scrollLeft,el.scrollWidth,el.clientWidth,el.children.length,el.firstElementChild.children.length,el.clientHeight]);
+                  console.log('RAIL',url,width,before,JSON.stringify(info));
+                  if(info[0]===before||info[3]!==2||info[4]!== (url==='/'?5:6))issues.push([url,width,'motion']);
+                  if(width<700){
+                    const bb=await p.evaluate(()=>Array.from(document.querySelectorAll('.contact-fab,.floating-register-cta,.floating-back-top')).map(e=>{let r=e.getBoundingClientRect();return [r.left,r.right,r.top,r.bottom]}));
+                    console.log('DOCK',width,JSON.stringify(bb));
+                    if(bb.some((r,i)=>r[0]<0||r[1]>width||i&&r[0]<bb[i-1][1]-2))issues.push([url,width,'dock']);
+                  }
+                  if(url==='/dich-vu/'){
+                    await strip.locator('a').first().tap({timeout:4000});
+                    if(!p.url().endsWith('#advertising'))issues.push([url,width,'click']);
+                  }
+                  await p.emulateMedia({reducedMotion:'reduce'});
+                  await p.waitForTimeout(140);
+                  if(await strip.evaluate(el=>el.children.length)!==1)issues.push([url,width,'reduce']);
+                  await p.emulateMedia({reducedMotion:'no-preference'});
+                }
+              }
+              console.log('ISSUES',JSON.stringify(issues));assert.equal(issues.length,0);
+            }finally{await b.close()}
+          })()
+          JS
