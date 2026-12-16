@@ -34,4 +34,5 @@ a.km-channel:hover{color:#ffc6a3;text-decoration:underline}
 @media(max-width:760px){.km-pair{grid-template-columns:1fr}.km-photo{aspect-ratio:1.95}.km-wrap p{font-size:16px}.km-steps{margin-top:25px;gap:14px}.km-reach{padding:24px}.km-channel{font-size:15px;gap:10px}}
 @media(max-width:600px){.km-steps{grid-template-columns:1fr}.km-steps li{padding:20px}.km-steps :is(h2,h3){margin-top:12px}.km-wrap{width:90%}}
 
-.projects-page .km-wrap h1{font-size:clamp(26px,2.45vw,38px);line-height:1.25}
+.projects-page .km-wrap h1{font-size:clamp(24px,2.45vw,38px);line-height:1.25}
+.about-page .km-wrap h1{font-size:clamp(24px,6.9vw,44px)}
