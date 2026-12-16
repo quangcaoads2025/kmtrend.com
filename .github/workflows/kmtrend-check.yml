@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
       - run: |
@@ -74,13 +74,3 @@ jobs:
             if(errors.length||n!==981)process.exitCode=1;
           })().catch(e=>{console.error(e);process.exit(1)});
           JS
-      - name: Lighthouse mobile comparison
-        run: |
-          cd "$RUNNER_TEMP"
-          npm install --ignore-scripts --no-audit --no-fund lighthouse@12.8.2
-          cd "$GITHUB_WORKSPACE"
-          python3 -m http.server 8766 --bind 127.0.0.1 >/dev/null 2>&1 &
-          for target in https://kmtrend.com/ http://127.0.0.1:8766/; do
-            "$RUNNER_TEMP/node_modules/.bin/lighthouse" "$target" --chrome-flags="--headless --no-sandbox" --quiet --output=json --output-path=/tmp/km.json
-            node -e "let r=require('/tmp/km.json');console.log(r.requestedUrl,Object.values(r.categories).map(x=>[x.title,x.score]),r.audits['largest-contentful-paint'].displayValue,r.audits['cumulative-layout-shift'].displayValue)"
-          done
