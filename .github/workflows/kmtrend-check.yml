@@ -1,7 +1,7 @@
 name: KMTrend responsive checks
 on:
   push:
-    branches: [audit/kmtrend-20261216]
+    branches: [verify/kmtrend-live-20261216]
 permissions:
   contents: read
 jobs:
@@ -13,7 +13,12 @@ jobs:
         with:
           persist-credentials: false
       - run: |
-          python3 -m http.server 8765 --bind 127.0.0.1 >/dev/null 2>&1 &
+          for attempt in {1..15}; do
+            curl -fsSL https://kmtrend.com/ -o /tmp/home.html
+            if grep -q '20261216-nav-form' /tmp/home.html; then break; fi
+            sleep 12
+          done
+          grep -q '20261216-nav-form' /tmp/home.html
           cd "$RUNNER_TEMP"
           npm install --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
           node <<'JS'
@@ -21,14 +26,19 @@ jobs:
           (async()=>{
             const b=await chromium.launch({channel:'chrome'}),errors=[],urls=[...fs.readFileSync(process.env.GITHUB_WORKSPACE+'/sitemap.xml','utf8').matchAll(/<loc>https:\/\/kmtrend.com([^<]+)<\/loc>/g)].map(m=>m[1]);
             let n=0;
-            await Promise.all(Array.from({length:4},async()=>{
+            await Promise.all(Array.from({length:2},async()=>{
               const t=await b.newPage();
-              await t.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:8765/')?r.continue():r.abort());
+              await t.route('**/*',r=>r.request().url().startsWith('https://kmtrend.com/')?r.continue():r.abort());
               t.on('pageerror',e=>errors.push(e.message));
               while(urls.length){
                 const path=urls.shift();
-                const response=await t.goto('http://127.0.0.1:8765'+path);
+                const response=await t.goto('https://kmtrend.com'+path);
                 if(!response.ok())errors.push(path);
+                if(!await t.locator('script[src*="20261216-nav-form"]').count())errors.push(['old',path]);
+                if(await t.locator('meta[name="twitter:description"]').count()!==1)errors.push(['twitter',path]);
+                const broken=await t.evaluate(()=>[...document.images].filter(i=>i.complete&&i.naturalWidth===0&&i.loading!=='lazy').map(i=>i.src));
+                if(broken.length) errors.push(broken);
+                if(path==='/')console.log('Headers',Object.keys(response.headers()).filter(k=>/content-security|strict-transport|x-frame|referrer-policy|x-content/.test(k)));
                 await t.setViewportSize({width:390,height:844});
                 if(path==='/dich-vu/'){
                   await t.locator('a[href="/dich-vu/#technology"]').first().click({timeout:4000});
@@ -74,3 +84,13 @@ jobs:
             if(errors.length||n!==981)process.exitCode=1;
           })().catch(e=>{console.error(e);process.exit(1)});
           JS
+      - name: Lighthouse mobile comparison
+        run: |
+          cd "$RUNNER_TEMP"
+          npm install --ignore-scripts --no-audit --no-fund lighthouse@12.8.2
+          cd "$GITHUB_WORKSPACE"
+          curl -fsSL https://kmtrend.com/robots.txt && curl -fsSL https://kmtrend.com/sitemap.xml -o /tmp/sitemap.xml
+          for target in https://kmtrend.com/; do
+            "$RUNNER_TEMP/node_modules/.bin/lighthouse" "$target" --chrome-flags="--headless --no-sandbox" --quiet --output=json --output-path=/tmp/km.json
+            node -e "let r=require('/tmp/km.json');console.log(r.requestedUrl,Object.values(r.categories).map(x=>[x.title,x.score]),r.audits['largest-contentful-paint'].displayValue,r.audits['cumulative-layout-shift'].displayValue,r.categories.accessibility.auditRefs.filter(x=>r.audits[x.id].score===0).map(x=>x.id))"
+          done
