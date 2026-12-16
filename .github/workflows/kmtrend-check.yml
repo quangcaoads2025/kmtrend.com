@@ -1,7 +1,7 @@
 name: KMTrend responsive checks
 on:
   push:
-    branches: [design/horizontal-logo-footer]
+    branches: [design/light-cta]
 permissions:
   contents: read
 jobs:
@@ -30,6 +30,14 @@ jobs:
                 const response=await t.goto('http://127.0.0.1:8765'+path);
                 if(!response.ok())errors.push(path);
                 await t.setViewportSize({width:390,height:844});
+                if(!await t.locator('.floating-contact').isVisible() || await t.locator('.floating-register-cta').isVisible())errors.push(['initial',path]);
+                if(await t.locator('.floating-register-cta,.km-register,.footer-contact-button').evaluateAll(es=>es.length!==3||es.some(e=>e.getAttribute('href')!='/lien-he/')))errors.push(['link',path]);
+                if(path==='/gioi-thieu/'){
+                  await t.evaluate(()=>scrollTo({top:95,behavior:'instant'}));
+                  await t.click('.floating-register-cta',{timeout:4000});
+                  if(!t.url().endsWith('/lien-he/')||await t.evaluate(()=>scrollY!==0))errors.push('floating signup');
+                  await t.goBack();
+                }
                 if(path==='/'||path==='/bai-viet/'){
                   for(const w of [320,390,1200,1440]){
                     await t.setViewportSize({width:w,height:820});
@@ -43,7 +51,7 @@ jobs:
                 }
                 if(path==='/lien-he/'){
                   await t.click('.km-register',{timeout:4000});
-                  if(!t.url().endsWith('/lien-he/#leadForm')||!await t.locator('#leadForm').isVisible())errors.push('signup');
+                  if(!t.url().endsWith('/lien-he/')||await t.evaluate(()=>scrollY!==0)||!await t.locator('#leadForm').isVisible())errors.push('signup');
                 }
                 if(path==='/'){
                   for(let width of [390,1440]){
@@ -101,7 +109,7 @@ jobs:
                     const mark=document.querySelector('.footer-brand-logo'),cta=document.querySelector('.footer-contact-button'),reg=document.querySelector('.floating-register-text strong');
                     if(!getComputedStyle(mark).backgroundImage.includes('kmtrend-square-v6')||mark.clientHeight<110)problems.push('footer logo');
                     if(!cta||cta.scrollWidth>cta.clientWidth+1||cta.clientHeight>52||getComputedStyle(cta).whiteSpace!=='nowrap')problems.push('footer CTA');
-                    if(parseFloat(getComputedStyle(reg).fontSize)<15||getComputedStyle(reg).color!=='rgb(255, 255, 255)')problems.push('floating label');
+                    if(parseFloat(getComputedStyle(reg).fontSize)<15||getComputedStyle(reg).color!=='rgb(154, 48, 16)')problems.push('floating label');
                     const items=['.premium-brand','.premium-main-nav','.km-open','.km-call','.km-register','.menu-toggle'].map(s=>document.querySelector(s).getBoundingClientRect()).filter(r=>r.width>0);
                     if(items.some((r,i)=>r.left<0||r.right>innerWidth+1||i>0&&items[i-1].right>r.left+1))problems.push('header overlap');
                     if(document.querySelector('.km-call').getAttribute('href')!=='tel:0848525352')problems.push('hotline');

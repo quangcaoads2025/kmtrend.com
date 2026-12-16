@@ -158,39 +158,17 @@ socialTabs.forEach((tab, index) => {
 
 // Nút liên hệ, Đăng ký ngay và nút lên đầu trang — chỉ hiện sau màn hình đầu tiên để không che nội dung.
 const backTopButton = document.querySelector('.floating-back-top');
-const floatingContact = document.querySelector('.floating-contact');
-const floatingRegisterButtons = Array.from(document.querySelectorAll('.floating-register-cta'));
-
-const setFloatingToolsVisible = (visible) => {
-  backTopButton?.classList.toggle('is-visible', visible);
-  floatingContact?.classList.toggle('is-visible', visible);
-  floatingRegisterButtons.forEach((button) => button.classList.toggle('is-visible', visible));
+const register = document.querySelector('.floating-register-cta');
+const syncFloatingTools = () => {
+  backTopButton?.classList.toggle('is-visible', window.scrollY > 260);
+  register?.classList.toggle('is-visible', window.scrollY >= 80);
 };
-
-// Hiện các nút khi người dùng đã cuộn khỏi phần đầu trang.
-// Dùng scrollY trực tiếp để nút không phụ thuộc vào IntersectionObserver
-// hoặc sentinel có thể bị ảnh hưởng bởi trình duyệt và bố cục từng trang.
-const syncFloatingTools = () => setFloatingToolsVisible(window.scrollY > 260);
 window.addEventListener('scroll', syncFloatingTools, { passive: true });
 window.addEventListener('pageshow', syncFloatingTools);
 syncFloatingTools();
 
 backTopButton?.addEventListener('click', () => {
   window.scrollTo({top:0, behavior:'auto'});
-});
-
-document.querySelectorAll('.floating-register-cta').forEach(button => {
-  button.addEventListener('click', event => {
-    const href = button.getAttribute('href') || '';
-    if (!href.startsWith('#')) return;
-    const target = document.querySelector(href);
-    if (!target) return;
-    event.preventDefault();
-    target.scrollIntoView({behavior:'auto', block:'center'});
-    window.setTimeout(() => {
-      target.querySelector?.('input, select, textarea')?.focus({preventScroll:true});
-    }, 650);
-  });
 });
 
 const rail = document.querySelector('.brand-rail');
