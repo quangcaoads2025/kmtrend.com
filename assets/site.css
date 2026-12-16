@@ -893,7 +893,7 @@ svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-l
 .social-panel-head{gap:20px!important;margin-bottom:30px!important}.platform-icon{width:64px!important;height:64px!important;border-radius:18px!important;padding:13px!important;background:#fff!important;flex:0 0 auto!important}
 .platform-icon img{width:100%!important;height:100%!important}.social-panel-head h3{font-size:25px!important;margin:0 0 5px!important}.social-panel-head p{font-size:14px!important;color:#50617b!important}
 .social-service-grid,.other-platforms{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important}
-.social-service-grid span,.other-platforms span{min-height:52px;padding:12px 14px;border-radius:12px;font-size:14px;line-height:1.5;color:#233959;background:#f5f8fd;border:1px solid #e4ebf5;display:flex;align-items:center;gap:9px;overflow-wrap:anywhere}
+.social-service-grid span,.other-platforms span{min-height:52px;padding:12px 14px;border-radius:12px;font-size:15px;line-height:1.5;color:#233959;background:#f5f8fd;border:1px solid #e4ebf5;display:flex;align-items:center;gap:9px;overflow-wrap:anywhere}
 .social-service-grid span::before{content:"";height:6px;width:6px;flex:none;border-radius:50%;background:#5481d2}
 @media(min-width:601px) and (max-width:980px){.social-tabs{grid-template-columns:repeat(3,minmax(0,1fr))!important}.social-service-grid,.other-platforms{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 .other-platforms span{gap:9px!important}.other-platforms img{width:22px!important;height:22px!important}
@@ -2021,7 +2021,7 @@ body:not(.blog-hub-page):not(.article-page):not(.legal-page):not(.about-page):no
 
 /* Card */
 .service-card h3,.service-card-pro h3,.detail-grid h3,.project-content h3,.project-body-premium h3,.article-card h3,.social-panel-head h3,.process-card h3,.projects-process-card h3{font-size:var(--card-title);line-height:1.38;font-weight:600;letter-spacing:-.012em}
-.service-card p,.service-card-pro li,.detail-grid li,.project-content p,.project-body-premium>p,.article-card small,.social-panel-head p,.social-service-grid span,.other-platforms span,.process-card p,.projects-process-card p{font-size:var(--small);line-height:1.66}
+.service-card p,.service-card-pro li,.detail-grid li,.project-content p,.project-body-premium>p,.article-card small,.social-panel-head p,.process-card p,.projects-process-card p{font-size:var(--small);line-height:1.66}
 
 /* Form và footer */
 label,.lead-form label{font-size:13px;line-height:1.45;font-weight:600}
