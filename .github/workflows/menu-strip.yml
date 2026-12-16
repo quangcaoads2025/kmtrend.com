@@ -1,0 +1,60 @@
+name: Check KMTrend menu and platform strip
+on:
+  push:
+    branches: [verify/menu-strip-1612]
+permissions:
+  contents: read
+jobs:
+  chrome:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/dev/null 2>&1 &
+          node --check assets/app.js
+          npm install --prefix "$RUNNER_TEMP" --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+          NODE_PATH="$RUNNER_TEMP/node_modules" node <<'JS'
+          const {chromium}=require('playwright-core'),assert=require('node:assert/strict');
+          (async()=>{
+            const b=await chromium.launch({channel:'chrome'});
+            const issues=[];
+            try{
+              const p=await b.newPage();
+              p.on('pageerror',e=>issues.push(e.message));
+              await p.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:8765/')?r.continue():r.abort());
+              for(const url of ['/','/lien-he/']){
+                for(const w of [360,390,768,1024,1199,1200,1240,1280,1291,1366,1440,1920]){
+                  await p.setViewportSize({width:w,height:850});
+                  await p.emulateMedia({reducedMotion:w===390?'reduce':'no-preference'});
+                  await p.goto('http://127.0.0.1:8765'+url);
+                  if(url==='/'){
+                    const x=()=>p.locator('.brand-rail-track').evaluate(el=>el.getBoundingClientRect().x);
+                    const start=await x();await p.waitForTimeout(220);
+                    if(start-await x()<0.5||await p.locator('.rail-toggle').count())issues.push([url,w,'autoplay']);
+                  }
+                  if(w<1200)await p.locator('.menu-toggle').click({timeout:3000});
+                  const result=await p.evaluate(()=>{
+                    const rect=e=>e.getBoundingClientRect();
+                    const links=[...document.querySelectorAll('.main-nav a')];
+                    const nav=rect(document.querySelector('.main-nav'));
+                    const problems=[];
+                    if(links.length!==7||links.some(a=>getComputedStyle(a).textTransform!=='uppercase'||!rect(a).width||rect(a).left<0||rect(a).right>innerWidth))problems.push('menu');
+                    if(document.documentElement.scrollWidth>innerWidth)problems.push('overflow');
+                    if(innerWidth>=1200){
+                      for(const q of ['.premium-brand','.km-tools']){
+                        const e=document.querySelector(q);if(!e)continue;
+                        const r=rect(e);if(r.right>nav.left+1&&r.left<nav.right-1)problems.push([q,r.left,r.right,nav.left,nav.right]);
+                      }
+                    }
+                    return problems;
+                  });
+                  if(result.length)issues.push([url,w,result]);console.log(url,w,JSON.stringify(result));
+                }
+              }
+              console.log('ISSUES',JSON.stringify(issues));assert.equal(issues.length,0);
+            }finally{await b.close()}
+          })()
+          JS
