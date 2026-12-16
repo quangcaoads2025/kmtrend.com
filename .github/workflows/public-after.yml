@@ -1,0 +1,53 @@
+name: KMTrend public SEO checks
+on:
+  push:
+    branches: [audit/seo-after-1612]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        shard: [0,1,2,3,4,5,6,7]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: |
+          export SITE_ROOT="$PWD"
+          cp sitemap.xml "$RUNNER_TEMP/sitemap.xml"
+          cd "$RUNNER_TEMP"
+          npm install --no-audit --no-fund --ignore-scripts lighthouse@12.8.2
+          node --input-type=module <<'JS'
+          import lighthouse from 'lighthouse';
+          import {launch} from 'chrome-launcher';
+          import fs from 'node:fs';
+          const urls=[...fs.readFileSync('sitemap.xml','utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
+          const ch=await launch({chromeFlags:['--headless','--no-sandbox','--disable-dev-shm-usage']});
+          if(${{ matrix.shard }}===0){
+            for(const u of ["https://kmtrend.com/404.html","https://kmtrend.com/bai-viet.html","https://kmtrend.com/dich-vu.html","https://kmtrend.com/du-an.html","https://kmtrend.com/gioi-thieu.html","https://kmtrend.com/lien-he.html","https://kmtrend.com/privacy.html","http://kmtrend.com/","https://www.kmtrend.com/","https://kmtrend.com/sitemap.xml","https://kmtrend.com/robots.txt","https://kmtrend.com/kmtrend-missing-1612/"]){
+              try {const res=await fetch(u,{redirect:'manual'});console.log("KMEXTRA",JSON.stringify([u,res.status,res.headers.get('location'),res.headers.get('cache-control')]));}catch(e){console.log('KMEXTRA',JSON.stringify([u,0]))}
+            }
+          }
+          try{
+            for(let i=${{ matrix.shard }};i<urls.length;i+=8){
+              const url=urls[i]; if(!url.startsWith('https://kmtrend.com/'))throw Error();
+              for(const mode of i<9?['mobile','desktop']:['mobile']){
+                try{
+                  const resp=await fetch(url);
+                  const html=await resp.text();
+                  const src=fs.readFileSync(process.env.SITE_ROOT+new URL(url).pathname+'index.html','utf8');
+                  console.log('KMHTML',i,mode,html.trim()===src.trim(),html.includes(src.match(/<title>.*?<\/title>/)[0]));
+                  const config=mode==='desktop'?(await import('lighthouse/core/config/desktop-config.js')).default:undefined;
+                  const {lhr:r}=await lighthouse(url,{port:ch.port,logLevel:'silent',onlyCategories:i<9?['performance','seo','best-practices','accessibility']:['seo'],maxWaitForLoad:24000},config);
+                  const scores=['seo','performance','accessibility','best-practices'].map(k=>r.categories[k]?.score==null?null:Math.round(r.categories[k].score*100));
+                  console.log('KMRESULT',JSON.stringify([i,mode,resp.status,resp.headers.get('x-robots-tag'),html.match(/<title>(.*?)<\/title>/)?.[1],scores,r.audits['largest-contentful-paint']?.numericValue,r.audits['cumulative-layout-shift']?.numericValue,r.categories.seo.auditRefs.filter(x=>r.audits[x.id]?.score===0).map(x=>x.id),r.runtimeError?.code,r.finalDisplayedUrl]));
+                }catch(e){console.log('KMFAIL',i,mode,e.message.slice(0,110))}
+              }
+            }
+          }finally{await ch.kill()}
+          JS
