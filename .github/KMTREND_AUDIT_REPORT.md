@@ -11,3 +11,9 @@ GitHub Pages xuất bản main từ thư mục gốc. CNAME kmtrend.com. DNS che
 - Tệp giao diện và chức năng gồm assets/site.css, assets/app.js, assets/blog.js. Toàn bộ 109 trang trong KMTREND_SEO.md được cập nhật HTML. Mỗi URL tương ứng index.html trong thư mục đó. Bảng SEO liệt kê chủ đề biên tập, cụm bổ trợ, tiêu đề và mô tả.
 - Thay đoạn giới thiệu và tóm tắt 100 bài theo chủ đề. Phần thân vẫn cần biên tập sâu và kiểm chứng từng ví dụ. Không tự tạo số liệu từ khóa.
 - Mã nguồn tĩnh. Chưa xác minh toàn bộ dependency, cấu hình HTTP header, biểu mẫu tới Google Sheets, thiết bị vật lý hoặc Search Console. Xem KMTREND_TASK_TRACKER.md để tiếp tục.
+
+## Nghiệm thu công khai
+
+[PR #1](https://github.com/quangcaoads2025/kmtrend.com/pull/1) đã triển khai qua GitHub Pages, commit f3dc204. [Kết quả trên tên miền thật](https://github.com/quangcaoads2025/kmtrend.com/actions/runs/49738942054) đạt 981/981 trên Chrome, không có lỗi trong phạm vi kiểm tra. Các yêu cầu bên ngoài tên miền bị tắt trong phép thử bố cục. Lighthouse chạy riêng trên trang chủ sau triển khai đạt 100 hiệu suất, 96 trợ năng, 100 thực hành tốt, 100 SEO. LCP 1,2 giây và CLS 0. Không suy ra thay đổi đáng kể từ một lần đo.
+
+Bản tiếp theo tăng độ tương phản 3 nhãn liên hệ cuối trang từ màu #687386 trên #f8f7f2, cỡ 11px lên #515d70 cỡ 12px. Kiểm tra header trang chủ chưa thấy CSP, HSTS, X-Frame-Options, Referrer-Policy hoặc X-Content-Type-Options. Chưa thay đổi proxy hay chính sách bảo mật. Không ghi khóa, thông tin khách hàng hay dữ liệu xác thực vào báo cáo.
