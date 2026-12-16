@@ -14,11 +14,11 @@ jobs:
           persist-credentials: false
       - run: |
           for attempt in {1..15}; do
-            curl -fsSL "https://kmtrend.com/mang-xa-hoi/" -o /tmp/home.html
-            if grep -q '20261216-light7' /tmp/home.html; then break; fi
+            curl -fsSL "https://kmtrend.com/dich-vu/" -o /tmp/home.html
+            if grep -q 'ai-chip.svg' /tmp/home.html; then break; fi
             sleep 12
           done
-          grep -q '20261216-light7' /tmp/home.html
+          grep -q 'ai-chip.svg' /tmp/home.html
           curl -fsSL https://kmtrend.com/assets/kmtrend-horizontal-v6.webp -o /tmp/logo.webp
           test "$(wc -c </tmp/logo.webp)" = 25090
           curl -fsSL https://kmtrend.com/assets/kmtrend-square-v6.webp -o /tmp/foot.webp
@@ -90,7 +90,7 @@ jobs:
                 }
                 if(path.split('/').length<=3)console.log('colors',path,await t.evaluate(()=>[...document.querySelectorAll('.social-heading h2,.social-panel.active h3,.process-card h3,.contact-copy h2,.contact-copy h1,.policy-hero h1,.premium-header-cta')].map(e=>getComputedStyle(e).color).join(' ')));
                 if(path==='/dich-vu/'){
-                  for(const name of ['facebook','tiktok','instagram','youtube','telegram','shopee']){
+                  for(const name of ['facebook','tiktok','instagram','youtube','telegram','shopee','ai-chip','cloud-server','digital-account']){
                     const icon=t.locator('.service-card-icon img[src$="/'+name+'.svg"]').last();
                     if(!await icon.evaluate(async el=>{await el.decode();return el.naturalWidth>0 && el.clientWidth>0})) errors.push(['icon',name]);
                   }
