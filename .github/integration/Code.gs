@@ -1,3 +1,12 @@
+// Chạy một lần từ Tiện ích > Apps Script của bảng nhận khách.
+function lienKetBang() {
+  const file = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = file.getSheetByName('KMTrend.com');
+  if (!sheet || sheet.getSheetId() !== 1574263821) throw Error('Sai trang tính');
+  PropertiesService.getScriptProperties().setProperty('SHEET_ID', file.getId());
+  console.log(file.getName(), sheet.getName(), sheet.getSheetId());
+}
+
 function doPost(e) {
   const json = value => ContentService.createTextOutput(JSON.stringify(value)).setMimeType(ContentService.MimeType.JSON);
   const lock = LockService.getScriptLock();
