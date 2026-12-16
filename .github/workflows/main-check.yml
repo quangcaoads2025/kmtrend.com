@@ -1,0 +1,60 @@
+name: Check Facebook article and cover
+on:
+  push:
+    branches: [audit/fb-template-live-1612]
+permissions:
+  contents: read
+jobs:
+  chrome:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: |
+
+          node --check assets/app.js
+          npm install --prefix "$RUNNER_TEMP" --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+          NODE_PATH="$RUNNER_TEMP/node_modules" node <<'JS'
+          const {chromium}=require('playwright-core'),assert=require('node:assert/strict'),fs=require('fs');
+          (async()=>{
+            const host='https://kmtrend.com',index=require('./assets/km-search-1216.json'),urls=["/","/gioi-thieu/","/dich-vu/","/mang-xa-hoi/","/quy-trinh/","/du-an/","/bai-viet/"],links=new Set(),issues=[];
+            const b=await chromium.launch({channel:'chrome'});
+            try{
+              const p=await b.newPage();
+              p.on('pageerror',e=>issues.push(e.message));
+              await p.route('**/*',r=>r.request().url().startsWith(host+'/')?r.continue():r.abort());
+              const path='/bai-viet/tai-khoan-facebook-bi-khoa/';
+              for(let f of ["assets/guides/facebook-yeu-cau-xem-xet.webp","assets/guides/facebook-vo-hieu-hoa.webp","assets/guides/facebook-go-dinh-chi.webp",'sitemap.xml','rss.xml','assets/km-search-1216.json','assets/article-thumbs/tai-khoan-facebook-bi-khoa.webp','assets/articles/tai-khoan-facebook-bi-khoa.webp']){
+                const r=await fetch(host+'/'+f);assert.ok(r.ok&&Buffer.from(await r.arrayBuffer()).equals(fs.readFileSync(f)),f);
+              }
+              for(let width of [320,360,390,430,440,768,1024,1280,1440,1600]){
+                await p.setViewportSize({width,height:900});
+            
+                await p.goto(host+path+'?check='+width);
+                await p.waitForTimeout(350);
+                const result=await p.evaluate(async()=>{
+                  for(let x of document.querySelectorAll('.fb-shot img,.article-cover img')){x.loading='eager';await x.decode()}
+                  return [document.documentElement.scrollWidth,...['.article-body','.fb-shot','.article-faq','.fb-pick'].map(s=>{let r=document.querySelector(s).getBoundingClientRect();return Math.round(r.left+r.right-innerWidth)})]
+                });
+                console.log('WIDTH',width,result);
+                assert.ok(result[0]<=width+1 && result.slice(1).every(x=>Math.abs(x)<=2));
+                assert.ok((await p.locator('.km-register').innerText()).includes('Đăng ký ngay'));
+                await p.evaluate(async()=>{for(let img of document.querySelectorAll('.article-related-image img')){img.loading='eager';await img.decode()}});
+                const checks=await p.evaluate(()=>[new Set([...document.querySelectorAll('.article-body h2,.article-body h3')].map(x=>getComputedStyle(x).fontSize)).size,getComputedStyle(document.querySelector('.article-section p')).textAlign,document.querySelectorAll('body > .floating-contact a').length]);
+                assert.deepEqual(checks,[1,'justify',3]);
+                await p.evaluate(()=>scrollTo({top:1800,behavior:'instant'}));await p.waitForTimeout(600);
+                for(const el of ['.fab-phone','.fab-zalo','.fab-messenger','.floating-register-cta','.floating-back-top']){
+                  assert.ok(await p.locator(el).evaluate(e=>{let r=e.getBoundingClientRect(),s=getComputedStyle(e);return s.visibility==='visible'&&s.opacity>0&&r.width>0&&r.top>=0&&r.bottom<=innerHeight+1}),el)
+                }
+                for(let index=0;index<7;index++){await p.selectOption('#fb-choice',{index});assert.ok(await p.evaluate(()=>!!document.querySelector(document.querySelector('.fb-pick a').hash)))}
+                await p.locator('.fb-check input').first().check({timeout:4000});
+                assert.ok((await p.locator('.fb-check output').innerText()).includes('1/5'));
+                await p.locator('.article-faq summary').first().click({timeout:4000});
+                assert.ok(await p.locator('.article-faq details[open] p').first().isVisible());
+              }
+              console.log('ISSUES',JSON.stringify(issues));assert.equal(issues.length,0)
+            }finally{await b.close()}
+          })()
+          JS
