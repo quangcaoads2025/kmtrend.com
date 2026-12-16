@@ -150,29 +150,6 @@ backTopButton?.addEventListener('click', () => {
   window.scrollTo({top:0, behavior:'auto'});
 });
 
-const rail = document.querySelector('.brand-rail');
-if (rail) {
-  const control = rail.querySelector('.rail-toggle');
-  const viewport = rail.querySelector('.brand-rail-viewport');
-  const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const setRunning = running => {
-    rail.toggleAttribute('data-paused', !running);
-    rail.toggleAttribute('data-play', running && preference.matches);
-    control.title = running ? 'Tạm dừng dải nền tảng' : 'Phát dải nền tảng';
-    control.setAttribute('aria-label', control.title);
-    if (running) viewport.scrollLeft = 0;
-  };
-  if (control && viewport) {
-    control.hidden = false;
-    setRunning(!preference.matches);
-    control.addEventListener('click', () => setRunning(rail.hasAttribute('data-paused')));
-    preference.addEventListener?.('change', () => setRunning(!preference.matches));
-    viewport.addEventListener('focusout', () => {
-      if (!rail.hasAttribute('data-paused')) viewport.scrollLeft = 0;
-    });
-  }
-}
-
 const siteSearch = document.querySelector('.km-find');
 if (siteSearch) {
   const input = siteSearch.querySelector('input');

@@ -477,7 +477,7 @@ svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-l
   background:rgba(255,255,255,.98);
   box-shadow:0 12px 34px rgba(18,28,49,.075);
   display:grid;
-  grid-template-columns:235px minmax(0,1fr);
+  grid-template-columns:186px minmax(0,1fr);
   overflow:hidden;
 }
 .brand-rail-anchor{
@@ -532,12 +532,6 @@ svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-l
   animation:brandRailMove 18s linear infinite;
   will-change:transform;
 }
-.brand-rail[data-paused] .brand-rail-track{animation-play-state:paused}
-.rail-toggle{display:grid;place-items:center;margin-left:auto;flex:none;width:38px;height:38px;border-radius:50%;background:white;color:var(--blue);border:1px solid #cfdaec;cursor:pointer}
-.rail-toggle:hover{background:var(--surface)}
-.rail-toggle::before{content:"";width:10px;height:12px;border-inline:3px solid;box-sizing:border-box}
-.brand-rail[data-paused] .rail-toggle::before{width:0;height:0;border:6px solid transparent;border-left:10px solid currentColor;margin-left:8px}
-.rail-toggle[hidden]{display:none}
 .brand-rail-viewport:has(:focus-visible){overflow-x:auto;mask-image:none}
 .brand-rail-viewport:has(:focus-visible) .brand-rail-track{animation:none}
 .brand-rail-viewport:has(:focus-visible) .brand-rail-set[aria-hidden]{display:none}
@@ -719,7 +713,7 @@ svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-l
   .site-header,.header-inner{height:64px}
   .brand{min-width:132px}
   .brand img{width:132px;height:43px}
-  .brand-rail-shell{grid-template-columns:220px minmax(0,1fr)}
+  .brand-rail-shell{grid-template-columns:178px minmax(0,1fr)}
   .brand-rail-anchor{padding-inline:13px}
   .brand-rail-anchor strong{font-size:11px}
 }
@@ -752,9 +746,7 @@ svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-l
   .footer-logo-image{width:220px}
 }
 @media(prefers-reduced-motion:reduce){
-  .brand-rail:not([data-play]) .brand-rail-track{animation:none}
-  .brand-rail:not([data-play]) .brand-rail-viewport{overflow-x:auto;mask-image:none}
-  .brand-rail:not([data-play]) .brand-rail-set[aria-hidden]{display:none}
+  .brand-rail-track{animation-duration:60s}
   .contact-fab,.fab-icon,.contact-fab:before{animation:none!important}
 }
 
@@ -1111,8 +1103,9 @@ svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-l
 }
 
 .premium-main-nav .nav-link{
+  text-transform:uppercase;
   height:40px!important;
-  padding:0 11px!important;
+  padding:0 clamp(5px,calc(3vw - 31px),10px)!important;
   border-radius:999px!important;
   display:flex!important;
   align-items:center!important;
