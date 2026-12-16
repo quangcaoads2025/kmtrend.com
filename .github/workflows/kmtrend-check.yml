@@ -14,11 +14,11 @@ jobs:
           persist-credentials: false
       - run: |
           for attempt in {1..15}; do
-            curl -fsSL "https://kmtrend.com/assets/site.css?v=20261216-light3" -o /tmp/home.html
-            if grep -q 'brandRailMove 23s' /tmp/home.html; then break; fi
+            curl -fsSL "https://kmtrend.com/" -o /tmp/home.html
+            if grep -q '20261216-light4' /tmp/home.html; then break; fi
             sleep 12
           done
-          grep -q 'brandRailMove 23s' /tmp/home.html
+          grep -q '20261216-light4' /tmp/home.html
           cd "$RUNNER_TEMP"
           npm install --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
           node <<'JS'
@@ -35,7 +35,7 @@ jobs:
                 const response=await t.goto('https://kmtrend.com'+path);
                 if(!response.ok())errors.push(path);
                 if(path==='/' && await t.locator('.footer-contact-column small').first().evaluate(el=>getComputedStyle(el).color)!=='rgb(81, 93, 112)') errors.push('footer color');
-                if(!await t.locator('script[src*="20261216-light3"]').count())errors.push(['old',path]);
+                if(!await t.locator('script[src*="20261216-light4"]').count())errors.push(['old',path]);
                 if(await t.locator('meta[name="twitter:description"]').count()!==1)errors.push(['twitter',path]);
                 const broken=await t.evaluate(()=>[...document.images].filter(i=>i.complete&&i.naturalWidth===0&&i.loading!=='lazy').map(i=>i.src));
                 if(broken.length) errors.push(broken);
@@ -48,10 +48,11 @@ jobs:
                     await t.locator('.brand-rail').hover();
                     const sample=()=>track.evaluate(el=>el.getBoundingClientRect().x);
                     const diff=async()=>{let x=await sample();await t.waitForTimeout(480);return Math.abs(await sample()-x)};
-                    let running=await diff();await ctrl.click();let paused=await diff();await ctrl.click();let resumed=await diff();
+                    let running=await diff();await ctrl.click();await t.waitForFunction(()=>getComputedStyle(document.querySelector('.brand-rail-track')).animationPlayState==='paused');await t.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));let paused=await diff();await ctrl.click();let resumed=await diff();
                     console.log('rail',width,running,paused,resumed);
                     if(running<5||paused>1||resumed<5)errors.push('rail');
-                    await t.emulateMedia({reducedMotion:'reduce'});await t.waitForTimeout(100);
+                    await t.emulateMedia({reducedMotion:'reduce'});
+                    await t.waitForFunction(()=>document.querySelector('.brand-rail').hasAttribute('data-paused') && getComputedStyle(document.querySelector('.brand-rail-track')).animationName==='none',null,{timeout:2500});
                     if(await diff()>1)errors.push('motion');
                     await ctrl.click();if(await diff()<5)errors.push('manual start');
                     await t.emulateMedia({reducedMotion:'no-preference'});
@@ -106,6 +107,7 @@ jobs:
           })().catch(e=>{console.error(e);process.exit(1)});
           JS
       - name: Lighthouse mobile comparison
+        if: always()
         run: |
           cd "$RUNNER_TEMP"
           npm install --ignore-scripts --no-audit --no-fund lighthouse@12.8.2
