@@ -9,6 +9,7 @@ const {chromium}=require('playwright-core'),fs=require('fs'),assert=require('ass
  await page.route('**/*',async r=>{
  let u=new URL(r.request().url());
  if(u.host==='kmtrend.com' && (u.pathname.endsWith('/')||['/assets/app.js','/assets/site.css'].includes(u.pathname)))return r.fulfill({path:'.'+u.pathname+(u.pathname.endsWith('/')?'index.html':'')});
+ if (u.host==='kmtrend.com' && /^\/assets\/[\w./-]+$/.test(u.pathname) && fs.existsSync('.'+u.pathname)) return r.fulfill({path:'.'+u.pathname});
  if(u.host==='challenges.cloudflare.com')return r.fulfill({contentType:'application/javascript',body:"window.turnstile={ready:f=>f(),render:(el,o)=>{window.resume=()=>o.callback('local');resume();return 1},reset:()=>resume()}"});
  if(u.pathname==='/api/leads'){
  if(r.request().method()==='POST')sent.push(r.request().postDataJSON());
@@ -29,7 +30,9 @@ const {chromium}=require('playwright-core'),fs=require('fs'),assert=require('ass
  assert.equal(sent.at(-1).source,source);
  }
  assert.equal(sent.length,start+3);assert.equal(await f.locator('[name=phone]').inputValue(),'');
- assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+ const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth?Array.from(document.querySelectorAll('body *')).filter(e=>e.getBoundingClientRect().right>innerWidth+1).slice(0,12).map(e=>[e.tagName,e.className,e.getBoundingClientRect().right]):null);
+ if(overflow)console.log(width,source,JSON.stringify(overflow));
+ assert.equal(overflow,null);
  assert.deepEqual(errors,[]);console.log(width,source,'PASS');
  }
  await page.close()}
