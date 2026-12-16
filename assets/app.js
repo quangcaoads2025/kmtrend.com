@@ -19,7 +19,7 @@ if (menuButton && mainNav) {
       menuButton.focus();
     }
   });
-  window.matchMedia('(max-width: 940px)').addEventListener?.('change', () => setMenu(false));
+  window.matchMedia('(max-width: 1199px)').addEventListener?.('change', () => setMenu(false));
 }
 
 const leadForm = document.getElementById('leadForm');
@@ -214,4 +214,70 @@ if (rail) {
       if (!rail.hasAttribute('data-paused')) viewport.scrollLeft = 0;
     });
   }
+}
+
+const siteSearch = document.querySelector('.km-find');
+if (siteSearch) {
+  const input = siteSearch.querySelector('input');
+  const statusLine = siteSearch.querySelector('.km-find-status');
+  const results = siteSearch.querySelector('.km-hits');
+  const normalize = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/[^a-z0-9]+/g,' ').trim();
+  let pages;
+  const renderHits = () => {
+    if (!pages) return;
+    const query = normalize(input.value);
+    const words = query.split(' ');
+    const matches = query ? pages.filter(p=>words.every(word=>p.body.includes(word))).sort((a,b)=>score(b)-score(a)) : pages.slice(0,8);
+    function score(p) {
+      return 30*Number(p.title.includes(query))+10*Number(p.body.includes(query))+words.reduce((v,w)=>v+Number(p.title.includes(w)),0);
+    }
+    statusLine.textContent = !query ? 'Trang thường dùng' : matches.length ? matches.length+' kết quả' : 'Không tìm thấy nội dung phù hợp. Thử từ khóa ngắn hơn.';
+    const list = document.createDocumentFragment();
+    for (const p of matches) {
+      const a = document.createElement('a');
+      a.href=p.url;
+      a.textContent=p.name;
+      const note=document.createElement('small');
+      note.textContent=p.description;
+      a.append(note);
+      list.append(a);
+    }
+    results.replaceChildren(list);
+    siteSearch.scrollTop=0;
+  };
+  document.querySelector('.km-open').addEventListener('click',async()=>{
+    siteSearch.showModal();
+    input.focus();
+    input.select();
+    if (!pages) {
+      statusLine.textContent='Đang tải danh sách trang…';
+      try {
+        const response=await fetch('/assets/km-search-1216.json');
+        if(!response.ok) throw Error();
+        pages=(await response.json()).map(([url,name,description,content])=>({url,name,description,title:normalize(name),body:normalize(name+' '+description+' '+content)}));
+      } catch {
+        statusLine.textContent='Chưa tải được dữ liệu tìm kiếm. Vui lòng mở lại sau.';
+        return;
+      }
+    }
+    renderHits();
+  });
+  input.addEventListener('input',renderHits);
+  input.addEventListener('keydown',e=>{
+    if (e.key==='Escape' && !e.isComposing) {
+      e.preventDefault();
+      siteSearch.close();
+      return;
+    }
+    if (e.key==='Enter' && !e.isComposing) results.querySelector('a')?.click();
+    if (e.key==='ArrowDown') {e.preventDefault(); results.querySelector('a')?.focus();}
+  });
+  siteSearch.querySelector('button').addEventListener('click',()=>siteSearch.close());
+  siteSearch.addEventListener('click',e=>{
+    if (e.target.closest('a')) siteSearch.close();
+    if (e.target===siteSearch) {
+      const r=siteSearch.getBoundingClientRect();
+      if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)siteSearch.close();
+    }
+  });
 }
