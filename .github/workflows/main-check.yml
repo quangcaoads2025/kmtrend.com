@@ -1,0 +1,51 @@
+name: Check nationwide menu SEO
+on:
+  push:
+    branches: [audit/national-menu-1612]
+permissions:
+  contents: read
+jobs:
+  chrome:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: |
+
+          node --check assets/app.js
+          npm install --prefix "$RUNNER_TEMP" --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+          NODE_PATH="$RUNNER_TEMP/node_modules" node <<'JS'
+          const {chromium}=require('playwright-core'),assert=require('node:assert/strict'),fs=require('fs');
+          (async()=>{
+            const host='https://kmtrend.com',index=require('./assets/km-search-1216.json'),urls=["/","/gioi-thieu/","/dich-vu/","/mang-xa-hoi/","/quy-trinh/","/du-an/","/bai-viet/"],links=new Set(),issues=[];
+            const b=await chromium.launch({channel:'chrome'});
+            try{
+              const p=await b.newPage();
+              p.on('pageerror',e=>issues.push(e.message));
+              await p.route('**/*',r=>r.request().url().startsWith(host+'/')?r.continue():r.abort());
+              for(const path of urls){
+                const r=await p.goto(host+path);
+                assert.equal(r.status(),200);
+                assert.ok((await r.text()).trim()===fs.readFileSync('.'+path+'index.html','utf8').trim(),path);
+                const [url,title,desc]=index.find(a=>a[0]===path);
+                const obj=await p.evaluate(()=>{
+                  const sel=s=>document.querySelector(s),meta=n=>sel('meta[name="'+n+'"],meta[property="'+n+'"]').content;
+                  const graph=JSON.parse(sel('script[type="application/ld+json"]').textContent)['@graph'][2];
+                  return [document.title,meta('description'),sel('link[rel=canonical]').href,document.querySelectorAll('h1').length,meta('og:title'),meta('twitter:description'),graph.name,graph.description,Array.from(document.querySelectorAll('main a[href^="/bai-viet/"] u'),a=>a.closest('a').pathname)]
+                });
+                const refs=obj.pop();assert.ok(refs.length>=2);refs.forEach(l=>links.add(l));
+                assert.deepEqual(obj,[title,desc,'https://kmtrend.com'+path,1,title,desc,title,desc]);
+                for(let width of [360,390,768,1440]){
+                  await p.setViewportSize({width,height:920});
+                  const data=await p.evaluate(async()=>{await document.fonts.ready;const h=document.querySelector('h1'),r=h.getBoundingClientRect();return [document.documentElement.scrollWidth-innerWidth,h.scrollWidth-h.clientWidth,r.right-innerWidth,r.height]});
+                  if(data.slice(0,3).some(x=>x>2)||data[3]<1)issues.push([path,width,data]);
+                }
+              }
+              for(let path of links){let r=await fetch(host+path);if(!r.ok||!(await r.text()).includes('https://kmtrend.com'+path))issues.push(path)}
+              const res=await fetch(host+'/assets/km-search-1216.json');assert.deepEqual(await res.json(),index);
+              console.log('ISSUES',JSON.stringify(issues),'LINKS',links.size);assert.equal(issues.length,0)
+            }finally{await b.close()}
+          })()
+          JS
