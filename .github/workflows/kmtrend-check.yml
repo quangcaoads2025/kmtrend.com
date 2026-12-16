@@ -1,0 +1,76 @@
+name: KMTrend responsive checks
+on:
+  push:
+    branches: [audit/kmtrend-20261216]
+permissions:
+  contents: read
+jobs:
+  layout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/dev/null 2>&1 &
+          cd "$RUNNER_TEMP"
+          npm install --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+          node <<'JS'
+          const {chromium}=require('playwright-core'),fs=require('fs');
+          (async()=>{
+            const b=await chromium.launch({channel:'chrome'}),errors=[],urls=[...fs.readFileSync(process.env.GITHUB_WORKSPACE+'/sitemap.xml','utf8').matchAll(/<loc>https:\/\/kmtrend.com([^<]+)<\/loc>/g)].map(m=>m[1]);
+            let n=0;
+            await Promise.all(Array.from({length:4},async()=>{
+              const t=await b.newPage();
+              await t.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:8765/')?r.continue():r.abort());
+              t.on('pageerror',e=>errors.push(e.message));
+              while(urls.length){
+                const path=urls.shift();
+                const response=await t.goto('http://127.0.0.1:8765'+path);
+                if(!response.ok())errors.push(path);
+                await t.setViewportSize({width:390,height:844});
+                if(path==='/dich-vu/'){
+                  await t.locator('a[href="/dich-vu/#technology"]').first().click({timeout:4000});
+                  if(!t.url().endsWith('/dich-vu/#technology'))errors.push('service nav');
+                }
+                if(path==='/bai-viet/'){
+                  await t.fill('#blog-search','tu khoa phu dinh');
+                  if(!await t.locator('[data-blog-card]:visible').count())errors.push('search');
+                  await t.fill('#blog-search','');
+                }
+                if(await t.locator('#leadForm').count()){
+                  const phone=t.locator('input[autocomplete=tel]');
+                  await phone.fill('0123');
+                  if(await phone.evaluate(el=>el.checkValidity()))errors.push('phone');
+                  await phone.fill('');
+                }
+                if(await t.locator('.social-tab').count()){
+                  await t.locator('.social-tab').nth(1).click({timeout:5000});
+                  if(await t.locator('.social-tab').nth(1).getAttribute('aria-selected')!=='true')errors.push('tabs');
+                }
+                for(const width of [320,375,390,430,768,1024,1280,1440,1920]){
+                  await t.setViewportSize({width,height:width===768?360:850});
+                  const issues=await t.evaluate(()=>{
+                    let problems=[];
+                    if(document.documentElement.scrollWidth>innerWidth+1)problems.push('overflow '+document.documentElement.scrollWidth);
+                    if(document.querySelectorAll('h1').length!==1)problems.push('heading');
+                    let btn=document.querySelector('.menu-toggle'),nav=document.querySelector('.main-nav');
+                    if(btn?.offsetWidth){
+                      btn.click();
+                      if(!nav.offsetWidth||nav.getBoundingClientRect().bottom>innerHeight+1)problems.push('menu');
+                      document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));
+                      if(nav.classList.contains('open'))problems.push('escape');
+                    }
+                    for(let a of document.links)if(a.getAttribute("href")?.startsWith('#') && a.pathname!==location.pathname)problems.push('wrong path');
+                    for(let a of document.links)if(a.hash&&a.pathname===location.pathname&&!document.getElementById(a.hash.slice(1)))problems.push(a.hash);
+                    return problems;
+                  });
+                  if(issues.length)errors.push([path,width,issues]);n++;
+                }
+              }
+            }));
+            await b.close();console.log(JSON.stringify({n,total:errors.length,examples:errors.slice(0,12)}));
+            if(errors.length||n!==981)process.exitCode=1;
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS

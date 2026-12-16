@@ -2,17 +2,25 @@
 const menuButton = document.querySelector('.menu-toggle');
 const mainNav = document.querySelector('.main-nav');
 
-menuButton?.addEventListener('click', () => {
-  const open = mainNav.classList.toggle('open');
-  menuButton.setAttribute('aria-expanded', String(open));
-});
-
-document.querySelectorAll('.main-nav a').forEach(link => {
-  link.addEventListener('click', () => {
-    mainNav?.classList.remove('open');
-    menuButton?.setAttribute('aria-expanded', 'false');
+if (menuButton && mainNav) {
+  const setMenu = open => {
+    mainNav.classList.toggle('open', open);
+    menuButton.setAttribute('aria-expanded', String(open));
+    menuButton.setAttribute('aria-label', open ? 'Đóng menu' : 'Mở menu');
+  };
+  menuButton.addEventListener('click', () => setMenu(!mainNav.classList.contains('open')));
+  document.addEventListener('click', event => {
+    if (mainNav.classList.contains('open') && !menuButton.contains(event.target) &&
+        (!mainNav.contains(event.target) || event.target.closest('a'))) setMenu(false);
   });
-});
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && mainNav.classList.contains('open')) {
+      setMenu(false);
+      menuButton.focus();
+    }
+  });
+  window.matchMedia('(max-width: 940px)').addEventListener?.('change', () => setMenu(false));
+}
 
 const leadForm = document.getElementById('leadForm');
 if (leadForm) {
@@ -39,25 +47,30 @@ if (leadForm) {
   phoneInput?.addEventListener('input', validatePhone);
   phoneInput?.addEventListener('blur', validatePhone);
 
-  const finishGoogleSubmit = () => {
+  const finishGoogleSubmit = responded => {
     if (!isSending) return;
     isSending = false;
     window.clearTimeout(submitTimeout);
     if (status) {
-      status.textContent = 'Gửi thông tin thành công! KMTrend sẽ liên hệ tư vấn trong thời gian sớm nhất.';
-      status.classList.remove('is-error', 'is-sending');
-      status.classList.add('is-success');
+      status.classList.remove('is-sending', 'is-success');
+      status.classList.toggle('is-error', !responded);
+      status.textContent = responded
+        ? 'Đã gửi yêu cầu tới Google Forms. Nếu cần xác nhận, vui lòng liên hệ KMTrend.'
+        : 'Chưa xác nhận được kết quả. Vui lòng kiểm tra kết nối hoặc liên hệ KMTrend trước khi gửi lại.';
     }
     if (submitButton) {
       submitButton.disabled = false;
       submitButton.classList.remove('is-loading');
     }
-    leadForm.reset();
   };
 
-  googleTarget?.addEventListener('load', finishGoogleSubmit);
-
+  googleTarget?.addEventListener('load', () => finishGoogleSubmit(true));
+  googleTarget?.addEventListener('error', () => finishGoogleSubmit(false));
   leadForm.addEventListener('submit', event => {
+    if (isSending) {
+      event.preventDefault();
+      return;
+    }
     if (!validatePhone()) {
       event.preventDefault();
       phoneInput?.reportValidity();
@@ -65,10 +78,9 @@ if (leadForm) {
       return;
     }
 
-    if (!usesGoogleForm) {
+    if (!usesGoogleForm || !googleTarget) {
       event.preventDefault();
-      if (status) status.textContent = 'Đã ghi nhận yêu cầu tư vấn.';
-      leadForm.reset();
+      if (status) status.textContent = 'Biểu mẫu chưa sẵn sàng. Vui lòng liên hệ KMTrend.';
       return;
     }
 
@@ -90,19 +102,19 @@ if (leadForm) {
     }
 
     // Dự phòng cho trường hợp trình duyệt không phát sự kiện load của iframe.
-    submitTimeout = window.setTimeout(finishGoogleSubmit, 7000);
+    submitTimeout = window.setTimeout(() => finishGoogleSubmit(false), 15000);
   });
 }
 
 const revealTargets = document.querySelectorAll('.service-card,.process-card,.project-card,.article-card,.detail-grid article');
-if ('IntersectionObserver' in window) {
+if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
   const revealObserver = new IntersectionObserver(entries => {
     entries.forEach(entry => {
       if (!entry.isIntersecting) return;
       if (typeof entry.target.animate === 'function') {
         entry.target.animate(
           [{opacity:0, transform:'translateY(18px)'}, {opacity:1, transform:'translateY(0)'}],
-          {duration:520, easing:'ease-out', fill:'both'}
+          {duration:520, easing:'ease-out'}
         );
       }
       revealObserver.unobserve(entry.target);
@@ -144,19 +156,6 @@ socialTabs.forEach((tab, index) => {
 });
 
 
-// V8: đóng menu khi bấm ra ngoài header
-document.addEventListener('click', event => {
-  const nav = document.querySelector('.premium-main-nav');
-  const toggle = document.querySelector('.premium-menu-toggle');
-  const header = document.querySelector('.premium-site-header');
-  if (!nav || !toggle || !header) return;
-  if (!header.contains(event.target) && nav.classList.contains('open')) {
-    nav.classList.remove('open');
-    toggle.setAttribute('aria-expanded', 'false');
-  }
-});
-
-
 // Nút liên hệ, Đăng ký ngay và nút lên đầu trang — chỉ hiện sau màn hình đầu tiên để không che nội dung.
 const backTopButton = document.querySelector('.floating-back-top');
 const floatingContact = document.querySelector('.floating-contact');
@@ -177,7 +176,7 @@ window.addEventListener('pageshow', syncFloatingTools);
 syncFloatingTools();
 
 backTopButton?.addEventListener('click', () => {
-  window.scrollTo({top:0, behavior:'smooth'});
+  window.scrollTo({top:0, behavior:'auto'});
 });
 
 document.querySelectorAll('.floating-register-cta').forEach(button => {
@@ -187,7 +186,7 @@ document.querySelectorAll('.floating-register-cta').forEach(button => {
     const target = document.querySelector(href);
     if (!target) return;
     event.preventDefault();
-    target.scrollIntoView({behavior:'smooth', block:'center'});
+    target.scrollIntoView({behavior:'auto', block:'center'});
     window.setTimeout(() => {
       target.querySelector?.('input, select, textarea')?.focus({preventScroll:true});
     }, 650);
