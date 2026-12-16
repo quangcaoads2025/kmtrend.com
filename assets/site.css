@@ -514,7 +514,8 @@ svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-l
   color:#141a29;
   white-space:nowrap;
 }
-.brand-rail-viewport{
+.brand-rail-viewport::-webkit-scrollbar{display:none}
+.brand-rail-viewport{scrollbar-width:none;
   min-width:0;
   overflow:hidden;
   position:relative;
@@ -1058,8 +1059,8 @@ svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-l
 .km-call{padding:0 15px 0 9px}
 .km-call i{color:var(--orange);background:#fff0ea;width:29px;height:29px;border-radius:50%}
 .km-call small{display:block;font-size:10px;line-height:1.2;letter-spacing:1.2px;color:#55657b;font-weight:700;margin-bottom:2px}
-.km-tools .km-register{padding:0 19px;color:white;border:0;background:linear-gradient(115deg,#c33a19,#a42b13);box-shadow:0 5px 13px #992c1326}
-.km-register:hover{background:#92250e}
+.km-tools .km-register{padding:0 19px;color:#9a3010;border:1px solid #ffc5a7;background:#fff3e9;box-shadow:0 5px 13px #992c1326}
+.km-tools .km-register:hover{background:#ffdfc9}
 .km-find{width:min(640px,94vw);max-height:82dvh;padding:0;border:none;border-radius:22px;background:white;color:#122443;margin:8vh auto auto;box-shadow:0 20px 80px #10214238;overflow:auto}
 .km-find::backdrop{background:rgba(13,29,55,.48)}
 .km-find-top{gap:12px;position:sticky;top:0;background:white;padding:14px 18px;border-bottom:1px solid #e1e8f2}
@@ -1533,21 +1534,7 @@ svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-l
 /* ============================================================
    NÚT ĐĂNG KÝ NGAY + LÊN ĐẦU TRANG / GOOGLE FORM
    ============================================================ */
-.floating-contact{
-  bottom:86px !important;
-  opacity:0;
-  visibility:hidden;
-  transform:translateY(10px);
-  pointer-events:none;
-  transition:opacity .22s ease, visibility .22s ease, transform .22s ease;
-}
-
-.floating-contact.is-visible{
-  opacity:1;
-  visibility:visible;
-  transform:translateY(0);
-  pointer-events:auto;
-}
+.floating-contact{bottom:86px !important}
 
 .floating-conversion-tools{
   position:fixed;
@@ -1566,14 +1553,14 @@ svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-l
   pointer-events:auto;
 }
 
-.floating-register-cta{display:inline-flex;align-items:center;justify-content:center;gap:11px;min-height:56px;padding:9px 19px 9px 10px;background:#102c55;color:#fff;border:1px solid #fff;border-radius:18px;box-shadow:0 5px 18px #0c274533;text-decoration:none;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(8px);transition:opacity .18s,transform .18s,background .18s}
+.floating-register-cta{display:inline-flex;align-items:center;justify-content:center;gap:11px;min-height:56px;padding:9px 19px 9px 10px;background:#fff9f4;color:#9a3010;border:1px solid #ffc5a7;border-radius:18px;box-shadow:0 5px 18px #0c274533;text-decoration:none;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(16px) scale(.96);transition:opacity .24s,transform .38s cubic-bezier(.2,.85,.3,1.16),background .18s,visibility .24s}
 .floating-register-cta.is-visible{opacity:1;visibility:visible;pointer-events:auto;transform:none}
-.floating-register-cta:hover{background:#174682;transform:translateY(-2px)}
-.floating-register-icon{display:grid;place-items:center;background:#fff1e8;color:#ae3210;border-radius:12px;width:38px;height:38px}
+.floating-register-cta:hover{background:#ffebdd;transform:translateY(-2px)}
+.floating-register-icon{display:grid;place-items:center;background:#ffdfc9;color:#9a3010;border-radius:12px;width:38px;height:38px}
 .floating-register-icon svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
 .floating-register-text{display:flex;flex-direction:column;gap:3px;white-space:nowrap;text-align:left}
-.floating-register-text strong{font-size:16px;line-height:1.25;color:white;font-weight:700}
-.floating-register-text small{font-size:13px;line-height:1.25;color:#e2eeff;font-weight:500}
+.floating-register-text strong{font-size:16px;line-height:1.25;color:#9a3010;font-weight:700}
+.floating-register-text small{font-size:13px;line-height:1.25;color:#475569;font-weight:500}
 .floating-register-arrow{display:none}
 
 .floating-back-top{
@@ -1847,3 +1834,5 @@ input,select,textarea{font-family:var(--font-ui);font-size:15px;line-height:1.45
   .contact-shell .contact-form-card{display:block!important;visibility:visible!important;opacity:1!important;width:100%!important;min-width:0!important;max-width:none!important;justify-self:stretch!important;margin:0!important}
   .contact-form{display:grid!important;width:100%!important;min-width:0!important}
 }
+
+@media(prefers-reduced-motion:reduce){.floating-register-cta{transition:none;transform:none}}
