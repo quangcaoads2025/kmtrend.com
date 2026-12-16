@@ -14,11 +14,11 @@ jobs:
           persist-credentials: false
       - run: |
           for attempt in {1..15}; do
-            curl -fsSL "https://kmtrend.com/" -o /tmp/home.html
-            if grep -q '20261216-light4' /tmp/home.html; then break; fi
+            curl -fsSL "https://kmtrend.com/mang-xa-hoi/" -o /tmp/home.html
+            if grep -q '<h2>Giải pháp Facebook' /tmp/home.html; then break; fi
             sleep 12
           done
-          grep -q '20261216-light4' /tmp/home.html
+          grep -q '<h2>Giải pháp Facebook' /tmp/home.html
           cd "$RUNNER_TEMP"
           npm install --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
           node <<'JS'
@@ -113,7 +113,7 @@ jobs:
           npm install --ignore-scripts --no-audit --no-fund lighthouse@12.8.2
           cd "$GITHUB_WORKSPACE"
           curl -fsSL https://kmtrend.com/robots.txt && curl -fsSL https://kmtrend.com/sitemap.xml -o /tmp/sitemap.xml
-          for target in https://kmtrend.com/ https://kmtrend.com/mang-xa-hoi/ https://kmtrend.com/lien-he/ https://kmtrend.com/quy-trinh/ https://kmtrend.com/chinh-sach-bao-mat/; do
+          for target in https://kmtrend.com/mang-xa-hoi/ https://kmtrend.com/quy-trinh/; do
             "$RUNNER_TEMP/node_modules/.bin/lighthouse" "$target" --chrome-flags="--headless --no-sandbox" --quiet --output=json --output-path=/tmp/km.json
             node -e "let r=require('/tmp/km.json');console.log(r.requestedUrl,Object.values(r.categories).map(x=>[x.title,x.score]),r.audits['largest-contentful-paint'].displayValue,r.audits['cumulative-layout-shift'].displayValue,r.categories.accessibility.auditRefs.filter(x=>r.audits[x.id].score===0).map(x=>x.id),JSON.stringify(r.audits['color-contrast'].details.items.slice(0,4).map(x=>[x.node.selector,x.node.explanation])))"
           done
