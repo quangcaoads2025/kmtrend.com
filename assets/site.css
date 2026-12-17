@@ -235,6 +235,7 @@ svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-l
   
   .about-grid,.difference-grid{grid-template-columns:1fr;gap:35px}
   .about-grid{align-items:start}
+  .about-title h2{max-width:430px}
   .about-title h2,.difference-copy h2,.difference-copy h1{max-width:none}
   .social-container{max-width:720px}
   .social-service-grid,.other-platforms{grid-template-columns:repeat(2,1fr)}

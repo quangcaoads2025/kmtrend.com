@@ -10,7 +10,7 @@ async function load(page,origin,path){
  const response=await page.goto(origin+path,{waitUntil:'load',timeout:25000});
  assert(response?.ok(),'HTTP '+path);
  await page.addStyleTag({content:'*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}'});
- await page.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))});
+ await page.evaluate(async()=>{for(const e of document.querySelectorAll('.floating-contact .contact-fab,.floating-contact .fab-icon,.floating-contact .fab-core')){e.style.setProperty('animation','none','important');e.style.setProperty('transition','none','important')}await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))});
 }
 async function snapshot(page){
  return page.evaluate(()=>{

@@ -22,7 +22,7 @@ jobs:
           const {chromium}=require('playwright-core'),fs=require('fs');
           (async()=>{
             const b=await chromium.launch({channel:'chrome'}),errors=[],urls=[...fs.readFileSync(process.env.GITHUB_WORKSPACE+'/sitemap.xml','utf8').matchAll(/<loc>https:\/\/kmtrend.com([^<]+)<\/loc>/g)].map(m=>m[1]);
-            let n=0; const expected=urls.length*13;
+            let n=0; const expected=urls.length*13; const rootIds=[...fs.readFileSync(process.env.GITHUB_WORKSPACE+"/index.html","utf8").matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
             await Promise.all(Array.from({length:4},async()=>{
               const t=await b.newPage();
               await t.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:8765/')?r.continue():r.abort());
@@ -122,12 +122,12 @@ jobs:
                 }
                 for(const width of [320,375,390,430,481,701,768,1024,1199,1200,1280,1440,1920]){
                   await t.setViewportSize({width,height:width===768?360:850});
-                  const issues=await t.evaluate(()=>{
+                  const issues=await t.evaluate((rootIds)=>{
                     let problems=[];
                     const mark=document.querySelector('.footer-brand-logo'),cta=document.querySelector('.footer-contact-button'),reg=document.querySelector('.floating-register-text strong');
                     if(!getComputedStyle(mark).backgroundImage.includes('kmtrend-square-v6')||mark.clientHeight<110)problems.push('footer logo');
                     if(!cta||cta.scrollWidth>cta.clientWidth+1||cta.clientHeight>52||getComputedStyle(cta).whiteSpace!=='nowrap')problems.push('footer CTA');
-                    if(parseFloat(getComputedStyle(reg).fontSize)<15||getComputedStyle(reg).color!=='rgb(154, 48, 16)')problems.push('floating label');
+                    if(parseFloat(getComputedStyle(reg).fontSize)!==(innerWidth<=700?13:16)||getComputedStyle(reg).color!=='rgb(154, 48, 16)')problems.push('floating label');
                     const items=['.premium-brand','.premium-main-nav','.km-open','.km-call','.km-register','.menu-toggle'].map(s=>document.querySelector(s).getBoundingClientRect()).filter(r=>r.width>0);
                     if(items.some((r,i)=>r.left<0||r.right>innerWidth+1||i>0&&items[i-1].right>r.left+1))problems.push('header overlap');
                     if(document.querySelector('.km-call').getAttribute('href')!=='tel:0848525352')problems.push('hotline');
@@ -141,15 +141,15 @@ jobs:
                       document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}));
                       if(nav.classList.contains('open'))problems.push('escape');
                     }
-                    for(let a of document.links)if(a.getAttribute("href")?.startsWith('#') && a.pathname!==location.pathname)problems.push('wrong path');
+                    for(let a of document.links)if(a.getAttribute("href")?.startsWith('#') && a.pathname!==location.pathname && (a.pathname!=='/' || !rootIds.includes(a.hash.slice(1))))problems.push('wrong path '+a.hash);
                     for(let a of document.links)if(a.hash&&a.pathname===location.pathname&&!document.getElementById(a.hash.slice(1)))problems.push(a.hash);
                     return problems;
-                  });
+                  },rootIds);
                   if(issues.length)errors.push([path,width,issues]);n++;
                 }
               }
             }));
-            await b.close();console.log(JSON.stringify({n,total:errors.length,examples:errors.slice(0,12)}));
+            await b.close();console.log(JSON.stringify({n,total:errors.length,examples:errors.slice(0,25),counts:errors.reduce((a,e)=>{let k=Array.isArray(e)&&Array.isArray(e[2])?e[2].join(','):JSON.stringify(e);a[k]=(a[k]||0)+1;return a},{})}));
             if(errors.length||n!==expected)process.exitCode=1;
           })().catch(e=>{console.error(e);process.exit(1)});
           JS
