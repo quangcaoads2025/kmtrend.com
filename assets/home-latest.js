@@ -31,23 +31,6 @@
     } finally { clearTimeout(timer); }
   }
 
-  function publicationDates(source) {
-    const dates = new Map();
-    if (!source) return dates;
-    const xml = new DOMParser().parseFromString(source, 'application/xml');
-    const formatter = new Intl.DateTimeFormat('vi-VN', {
-      timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit', year: 'numeric'
-    });
-    for (const item of xml.querySelectorAll('channel > item')) {
-      const path = articlePath(item.querySelector('link')?.textContent?.trim());
-      const date = new Date(item.querySelector('pubDate')?.textContent || '');
-      if (!path || Number.isNaN(date.getTime())) continue;
-      const parts = Object.fromEntries(formatter.formatToParts(date).map(p => [p.type, p.value]));
-      dates.set(path, { iso: parts.year + '-' + parts.month + '-' + parts.day,
-        label: parts.day + '/' + parts.month + '/' + parts.year });
-    }
-    return dates;
-  }
   const el = (tag, className, text) => {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -55,7 +38,7 @@
     return node;
   };
 
-  function render(item, date) {
+  function render(item) {
     const card = el('article', 'home-news-card');
     const picture = el('a', 'home-news-card-image');
     picture.href = item.path;
@@ -72,11 +55,6 @@
     const body = el('div', 'home-news-card-body');
     const meta = el('div', 'home-news-meta');
     meta.append(el('span', 'blog-category', item.category));
-    if (date) {
-      const time = el('time', '', date.label);
-      time.dateTime = date.iso;
-      meta.append(time);
-    }
     const heading = el('h3');
     const title = el('a', '', item.title);
     title.href = item.path;
@@ -90,19 +68,10 @@
 
   async function update() {
     try {
-      const [listing, feed] = await Promise.all([
-        read('/bai-viet/'), read('/rss.xml').catch(() => null)
-      ]);
+      const listing = await read('/bai-viet/');
       // A template is inert: no remote page scripts run and no other thumbnails load.
       const template = document.createElement('template');
       template.innerHTML = listing;
-      const dates = publicationDates(feed);
-      // If the RSS request failed, preserve verified dates on existing static cards.
-      for (const card of grid.querySelectorAll('.home-news-card')) {
-        const path = articlePath(card.querySelector('h3 a')?.getAttribute('href'));
-        const time = card.querySelector('time');
-        if (path && time && !dates.has(path)) dates.set(path, { iso: time.dateTime, label: time.textContent });
-      }
       const articles = [];
       const seen = new Set();
       for (const card of template.content.querySelectorAll('[data-blog-card]')) {
@@ -122,17 +91,17 @@
       // If the published fallback already matches, avoid replacing its DOM or losing focus.
       const old = [...grid.querySelectorAll('.home-news-card')];
       const identical = old.length === limit && articles.every((article, i) => {
-        const card = old[i], date = dates.get(article.path), time = card.querySelector('time');
+        const card = old[i];
         return articlePath(card.querySelector('h3 a')?.getAttribute('href')) === article.path
           && card.querySelector('h3 a')?.textContent === article.title
           && imagePath(card.querySelector('img')?.getAttribute('src')) === article.image
           && card.querySelector('img')?.alt === article.alt
           && card.querySelector('.blog-category')?.textContent === article.category
           && card.querySelector('p')?.textContent === article.description
-          && (date ? time?.dateTime === date.iso && time?.textContent === date.label : !time);
+          && !card.querySelector('time');
       });
       if (!identical && !grid.contains(document.activeElement)) {
-        grid.replaceChildren(...articles.map(article => render(article, dates.get(article.path))));
+        grid.replaceChildren(...articles.map(render));
       }
     } catch {
       // The server-rendered cards remain usable if the connection is interrupted.
