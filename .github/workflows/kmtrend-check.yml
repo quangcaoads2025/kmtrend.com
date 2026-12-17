@@ -22,7 +22,7 @@ jobs:
           const {chromium}=require('playwright-core'),fs=require('fs');
           (async()=>{
             const b=await chromium.launch({channel:'chrome'}),errors=[],urls=[...fs.readFileSync(process.env.GITHUB_WORKSPACE+'/sitemap.xml','utf8').matchAll(/<loc>https:\/\/kmtrend.com([^<]+)<\/loc>/g)].map(m=>m[1]);
-            let n=0;
+            let n=0; const expected=urls.length*13;
             await Promise.all(Array.from({length:4},async()=>{
               const t=await b.newPage();
               await t.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:8765/')?r.continue():r.abort());
@@ -148,6 +148,6 @@ jobs:
               }
             }));
             await b.close();console.log(JSON.stringify({n,total:errors.length,examples:errors.slice(0,12)}));
-            if(errors.length||n!==1417)process.exitCode=1;
+            if(errors.length||n!==expected)process.exitCode=1;
           })().catch(e=>{console.error(e);process.exit(1)});
           JS
