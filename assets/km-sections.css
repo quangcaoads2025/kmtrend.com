@@ -41,8 +41,3 @@ a.km-channel:hover{color:#ffc6a3;text-decoration:underline}
 .about-page .km-wrap h1{font-size:clamp(24px,6.9vw,44px)}
 @media(min-width:761px){.about-page .km-wrap h1{font-size:clamp(26px,3.55vw,44px)}}
 
-/* Homepage introduction: use the whole title column on desktop. */
-@media(min-width:901px){
-  #about .about-grid{align-items:center}
-  #about .about-title h2{max-width:100%}
-}

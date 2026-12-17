@@ -1,7 +1,9 @@
 name: KMTrend lead form checks
 on:
   push:
-    branches: [fix/direct-sheets-1612]
+    branches: [main, fix/direct-sheets-1612, "maintenance/**"]
+  pull_request:
+    branches: [main]
 permissions:
   contents: read
 jobs:

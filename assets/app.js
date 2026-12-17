@@ -85,7 +85,7 @@ if (leadForm && leadForm.elements.namedItem('phone')) {
   });
 }
 
-const revealTargets = document.querySelectorAll('.service-card,.process-card,.project-card,.article-card,.detail-grid article');
+const revealTargets = document.querySelectorAll('.service-card,.process-card,.project-card,.detail-grid article');
 if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
   const revealObserver = new IntersectionObserver(entries => {
     entries.forEach(entry => {
@@ -186,7 +186,7 @@ if (siteSearch) {
     if (!pages) {
       statusLine.textContent='Đang tải danh sách trang…';
       try {
-        const response=await fetch('/assets/km-search-1216.json');
+        const response=await fetch('/assets/km-search-1216.json?v=25c8bbccb9');
         if(!response.ok) throw Error();
         pages=(await response.json()).map(([url,name,description,content])=>({url,name,description,title:normalize(name),body:normalize(name+' '+description+' '+content)}));
       } catch {

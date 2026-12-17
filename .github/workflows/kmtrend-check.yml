@@ -1,7 +1,9 @@
 name: KMTrend responsive checks
 on:
   push:
-    branches: [design/blog-topics]
+    branches: [main, design/blog-topics, "maintenance/**"]
+  pull_request:
+    branches: [main]
 permissions:
   contents: read
 jobs:

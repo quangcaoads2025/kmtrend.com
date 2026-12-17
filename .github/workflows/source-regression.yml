@@ -1,0 +1,36 @@
+name: KMTrend source cleanup comparison
+on:
+  push:
+    branches: [maintenance/source-cleanup-20261217]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Prepare previous and proposed sites
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/kmtrend-before" 073b2da36528f8c9302f1c756dba2fb9e992beaf
+          python3 -m http.server 8764 --bind 127.0.0.1 --directory "$RUNNER_TEMP/kmtrend-before" >/dev/null 2>&1 &
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory "$GITHUB_WORKSPACE" >/dev/null 2>&1 &
+          npm install --prefix "$RUNNER_TEMP" --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+          if [ "${{ matrix.engine }}" = webkit ]; then "$RUNNER_TEMP/node_modules/.bin/playwright-core" install --with-deps webkit; fi
+      - name: Compare responsive rendering across sitemap URLs
+        env:
+          ENGINE: ${{ matrix.engine }}
+        run: NODE_PATH="$RUNNER_TEMP/node_modules" node .github/tests/source-regression.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: comparison-${{ matrix.engine }}
+          path: ${{ runner.temp }}/layout-${{ matrix.engine }}
+          if-no-files-found: ignore
