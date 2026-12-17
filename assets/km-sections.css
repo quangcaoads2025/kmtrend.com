@@ -2,7 +2,7 @@
 .km-wrap{width:min(1180px,92%);margin:auto;padding:clamp(36px,5vw,76px) 0;color:#122342}
 .km-pair{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(26px,5vw,74px)}
 .km-wrap .km-label,.km-reach .km-label{display:block;font-size:13px;line-height:1.5;font-weight:800;text-transform:uppercase;letter-spacing:.105em;color:#a33414;margin-bottom:14px}
-.km-wrap h1,.km-wrap h2,.km-reach :is(h1,h2){font-weight:800;letter-spacing:normal;line-height:1.22;color:#132647;font-size:clamp(32px,3.65vw,54px);margin:0;text-wrap:balance}
+.km-wrap h1,.km-wrap h2,.km-reach :is(h1,h2){font-weight:800;letter-spacing:normal;line-height:1.22;color:#132647;font-size:clamp(32px,3.65vw,54px);margin:0;text-wrap:wrap}
 .km-wrap h1 span{color:#b83912}
 .km-wrap h2,.km-reach :is(h1,h2){font-size:clamp(28px,2.75vw,39px)}
 .km-wrap p,.km-reach p{font-size:17px;line-height:1.7;color:#425570;max-width:65ch;margin:18px 0 0}
