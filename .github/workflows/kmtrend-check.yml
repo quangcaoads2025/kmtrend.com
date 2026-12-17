@@ -58,17 +58,19 @@ jobs:
                 if(path==='/'){
                   for(let width of [390,1440]){
                     await t.setViewportSize({width,height:850});
-                    const track=t.locator('.brand-rail-track'),ctrl=t.locator('.rail-toggle');
-                    await t.locator('.brand-rail').hover();
+                    const track=t.locator('.brand-rail-track');
+                    await t.locator('.brand-rail').scrollIntoViewIfNeeded();
                     const sample=()=>track.evaluate(el=>el.getBoundingClientRect().x);
                     const diff=async()=>{let x=await sample();await t.waitForTimeout(480);return Math.abs(await sample()-x)};
-                    let running=await diff();await ctrl.click();await t.waitForFunction(()=>getComputedStyle(document.querySelector('.brand-rail-track')).animationPlayState==='paused');await t.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));let paused=await diff();await ctrl.click();let resumed=await diff();
-                    console.log('rail',width,running,paused,resumed);
-                    if(running<5||paused>1||resumed<5)errors.push('rail');
+                    if(await diff()<5)errors.push('rail running');
+                    await t.keyboard.press('Tab');
+                    await track.locator('a').first().focus();
+                    await t.waitForFunction(()=>getComputedStyle(document.querySelector('.brand-rail-track')).animationName==='none',null,{timeout:2500});
+                    if(await diff()>1)errors.push('rail keyboard focus');
+                    await t.evaluate(()=>document.activeElement.blur());
+                    if(await diff()<5)errors.push('rail resumed');
                     await t.emulateMedia({reducedMotion:'reduce'});
-                    await t.waitForFunction(()=>document.querySelector('.brand-rail').hasAttribute('data-paused') && getComputedStyle(document.querySelector('.brand-rail-track')).animationName==='none',null,{timeout:2500});
-                    if(await diff()>1)errors.push('motion');
-                    await ctrl.click();if(await diff()<5)errors.push('manual start');
+                    if(await track.evaluate(el=>getComputedStyle(el).animationDuration)!=='60s')errors.push('rail reduced-motion duration');
                     await t.emulateMedia({reducedMotion:'no-preference'});
                     for(const tab of await t.locator('.social-tab').all()){
                       await tab.click();if(await t.locator('.social-panel:visible').count()!==1)errors.push('social');
