@@ -1862,3 +1862,36 @@ input,select,textarea{font-family:var(--font-ui);font-size:15px;line-height:1.45
   letter-spacing:inherit;
 }
 :is(h1,h2,h3,h4) span.km-heading-atom{display:inline-block}
+
+/* Article title wrapping: use the available line width; switch to pretty/balance only where needed to avoid a bad break. */
+:is(.article-hero h1,.article-body h2,.article-body h3,.article-body h4,.blog-card h2,.blog-card h3,.home-news-card h3,.article-related-card h3){text-wrap:wrap!important}
+:is(.article-hero h1,.article-body h2,.article-body h3,.article-body h4,.blog-card h2,.blog-card h3,.home-news-card h3,.article-related-card h3)[data-km-wrap~="pretty"]{text-wrap:balance!important;text-wrap:pretty!important}
+:is(.article-hero h1,.article-body h2,.article-body h3,.article-body h4,.blog-card h2,.blog-card h3,.home-news-card h3,.article-related-card h3)[data-km-wrap~="balance"]{text-wrap:balance!important}
+@media (max-width:374px){
+  :is(.article-hero h1,.article-body h2,.article-body h3,.article-body h4,.blog-card h2,.blog-card h3,.home-news-card h3,.article-related-card h3)[data-km-wrap~="p0"]{text-wrap:balance!important;text-wrap:pretty!important}
+  :is(.article-hero h1,.article-body h2,.article-body h3,.article-body h4,.blog-card h2,.blog-card h3,.home-news-card h3,.article-related-card h3)[data-km-wrap~="b0"]{text-wrap:balance!important}
+}
+@media (min-width:375px) and (max-width:409px){
+  :is(.article-hero h1,.article-body h2,.article-body h3,.article-body h4,.blog-card h2,.blog-card h3,.home-news-card h3,.article-related-card h3)[data-km-wrap~="p1"]{text-wrap:balance!important;text-wrap:pretty!important}
+  :is(.article-hero h1,.article-body h2,.article-body h3,.article-body h4,.blog-card h2,.blog-card h3,.home-news-card h3,.article-related-card h3)[data-km-wrap~="b1"]{text-wrap:balance!important}
+}
+@media (min-width:410px) and (max-width:421px){
+  :is(.article-hero h1,.article-body h2,.article-body h3,.article-body h4,.blog-card h2,.blog-card h3,.home-news-card h3,.article-related-card h3)[data-km-wrap~="p2"]{text-wrap:balance!important;text-wrap:pretty!important}
+  :is(.article-hero h1,.article-body h2,.article-body h3,.article-body h4,.blog-card h2,.blog-card h3,.home-news-card h3,.article-related-card h3)[data-km-wrap~="b2"]{text-wrap:balance!important}
+}
+@media (min-width:422px) and (max-width:435px){
+  :is(.article-hero h1,.article-body h2,.article-body h3,.article-body h4,.blog-card h2,.blog-card h3,.home-news-card h3,.article-related-card h3)[data-km-wrap~="p3"]{text-wrap:balance!important;text-wrap:pretty!important}
+  :is(.article-hero h1,.article-body h2,.article-body h3,.article-body h4,.blog-card h2,.blog-card h3,.home-news-card h3,.article-related-card h3)[data-km-wrap~="b3"]{text-wrap:balance!important}
+}
+@media (min-width:436px) and (max-width:700px){
+  :is(.article-hero h1,.article-body h2,.article-body h3,.article-body h4,.blog-card h2,.blog-card h3,.home-news-card h3,.article-related-card h3)[data-km-wrap~="p4"]{text-wrap:balance!important;text-wrap:pretty!important}
+  :is(.article-hero h1,.article-body h2,.article-body h3,.article-body h4,.blog-card h2,.blog-card h3,.home-news-card h3,.article-related-card h3)[data-km-wrap~="b4"]{text-wrap:balance!important}
+}
+@media (min-width:701px) and (max-width:1023px){
+  :is(.article-hero h1,.article-body h2,.article-body h3,.article-body h4,.blog-card h2,.blog-card h3,.home-news-card h3,.article-related-card h3)[data-km-wrap~="p5"]{text-wrap:balance!important;text-wrap:pretty!important}
+  :is(.article-hero h1,.article-body h2,.article-body h3,.article-body h4,.blog-card h2,.blog-card h3,.home-news-card h3,.article-related-card h3)[data-km-wrap~="b5"]{text-wrap:balance!important}
+}
+@media (min-width:1024px){
+  :is(.article-hero h1,.article-body h2,.article-body h3,.article-body h4,.blog-card h2,.blog-card h3,.home-news-card h3,.article-related-card h3)[data-km-wrap~="p6"]{text-wrap:balance!important;text-wrap:pretty!important}
+  :is(.article-hero h1,.article-body h2,.article-body h3,.article-body h4,.blog-card h2,.blog-card h3,.home-news-card h3,.article-related-card h3)[data-km-wrap~="b6"]{text-wrap:balance!important}
+}
