@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        engine: [chromium, webkit]
+        engine: [chromium, webkit, webkit-smoke]
     steps:
       - uses: actions/checkout@v5
         with:
@@ -23,7 +23,7 @@ jobs:
           python3 -m http.server 8764 --bind 127.0.0.1 --directory "$RUNNER_TEMP/kmtrend-before" >/dev/null 2>&1 &
           python3 -m http.server 8765 --bind 127.0.0.1 --directory "$GITHUB_WORKSPACE" >/dev/null 2>&1 &
           npm install --prefix "$RUNNER_TEMP" --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
-          if [ "${{ matrix.engine }}" = webkit ]; then "$RUNNER_TEMP/node_modules/.bin/playwright-core" install --with-deps webkit; fi
+          if [[ "${{ matrix.engine }}" = webkit* ]]; then "$RUNNER_TEMP/node_modules/.bin/playwright-core" install --with-deps webkit; fi
       - name: Compare responsive rendering across sitemap URLs
         env:
           ENGINE: ${{ matrix.engine }}

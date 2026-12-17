@@ -3,14 +3,16 @@
 const {chromium,webkit}=require('playwright-core'), fs=require('fs'),assert=require('node:assert/strict');
 const BASE='http://127.0.0.1:8764',NEXT='http://127.0.0.1:8765';
 const widths=[320,360,375,390,414,430,440,500,768,900,901,1024,1280,1440,1600,1858,1920];
-const paths=[...fs.readFileSync('sitemap.xml','utf8').matchAll(/<loc>https:\/\/kmtrend.com([^<]*)<\/loc>/g)].map(m=>m[1]||'/');
-assert.equal(paths.length,111);
+const allPaths=[...fs.readFileSync('sitemap.xml','utf8').matchAll(/<loc>https:\/\/kmtrend.com([^<]*)<\/loc>/g)].map(m=>m[1]||'/');
+assert.equal(allPaths.length,111);
+const smoke=process.env.ENGINE==='webkit-smoke';
+const paths=smoke?allPaths.filter(p=>p==='/'||p.split('/').filter(Boolean).length===1||p.includes('dich-vu-tao-vi-tri-google-maps-va-zalo')||p.includes('tai-khoan-facebook-bi-khoa')||p.includes('tu-khoa-phu-dinh-cach')):allPaths;
 const aliases={'/bai-viet.html':'/bai-viet/','/dich-vu.html':'/dich-vu/','/du-an.html':'/du-an/','/gioi-thieu.html':'/gioi-thieu/','/lien-he.html':'/lien-he/','/privacy.html':'/chinh-sach-bao-mat/'};
 async function load(page,origin,path){
  const response=await page.goto(origin+path,{waitUntil:'load',timeout:25000});
  assert(response?.ok(),'HTTP '+path);
  await page.addStyleTag({content:'*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}'});
- await page.evaluate(async()=>{for(const e of document.querySelectorAll('.floating-contact .contact-fab,.floating-contact .fab-icon,.floating-contact .fab-core')){e.style.setProperty('animation','none','important');e.style.setProperty('transition','none','important')}await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))});
+ await page.evaluate(async()=>{for(const e of document.querySelectorAll('body,body *')){e.style.setProperty('animation','none','important');e.style.setProperty('transition','none','important')}await document.fonts.ready});
 }
 async function snapshot(page){
  return page.evaluate(()=>{
@@ -30,10 +32,10 @@ async function snapshot(page){
  })
 }
 (async()=>{
- const engine=process.env.ENGINE==='webkit'?'webkit':'chromium';
+ const engine=process.env.ENGINE?.startsWith('webkit')?'webkit':'chromium';
  const browser=await (engine==='webkit'?webkit.launch():chromium.launch({channel:'chrome',args:['--no-sandbox']}));
  const failures=[];let tested=0,existingOverflow=0;
- const tasks=[...paths];const artifacts=process.env.RUNNER_TEMP+'/layout-'+engine;fs.mkdirSync(artifacts,{recursive:true});
+ const tasks=[...paths];const artifacts=process.env.RUNNER_TEMP+'/layout-'+(process.env.ENGINE||engine);fs.mkdirSync(artifacts,{recursive:true});
  try{
   await Promise.all(Array.from({length:4},async()=>{
    const before=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'}),after=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
@@ -48,6 +50,7 @@ async function snapshot(page){
      for(const width of widths){
       const height=width<768?844:900;
       await Promise.all([before.setViewportSize({width,height}),after.setViewportSize({width,height})]);
+      await Promise.all([before.waitForTimeout(50),after.waitForTimeout(50)]);
       const [a,b]=await Promise.all([snapshot(before),snapshot(after)]);tested++;
       if(b.h1!==1||b.overflow||JSON.stringify(a.nav)!==JSON.stringify(b.nav)){
        if(b.overflow&&a.overflow)existingOverflow++;
@@ -74,7 +77,7 @@ async function snapshot(page){
   }
   await p.close();
  }finally{await browser.close()}
- const result={engine,urls:paths.length,widths,tested,existingOverflow,failures:failures.length,examples:failures.slice(0,12),aliases:Object.keys(aliases).length};
+ const result={engine,smoke,urls:paths.length,widths,tested,existingOverflow,failures:failures.length,examples:failures.slice(0,12),aliases:Object.keys(aliases).length};
  fs.writeFileSync(artifacts+'/report.json',JSON.stringify({...result,details:failures},null,2));
  console.log(JSON.stringify(result));
  assert.equal(tested,paths.length*widths.length);assert.equal(failures.length,0);
