@@ -20,6 +20,9 @@
 .km-slate,.km-reach{background:radial-gradient(ellipse at 100% 0,#22467b,transparent 70%),#102342;color:white}
 .km-slate h2,.km-reach :is(h1,h2),.km-reach .km-label{color:white}
 .km-slate p,.km-reach p{color:#e2ecff}
+/* Inline links on navy panels: use the existing warm accent for legibility. */
+:is(.km-slate,.km-reach) p a{color:#ffc6a3}
+:is(.km-slate,.km-reach) p a:is(:hover,:focus-visible){color:#fff}
 .km-slate .km-label{color:#ffc6a3}
 .km-slate .km-action{background:white;color:#102342}
 .km-reach{align-self:stretch;padding:clamp(26px,3vw,46px);display:flex;flex-direction:column;justify-content:center;border-radius:24px;min-width:0}
