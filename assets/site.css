@@ -1840,3 +1840,25 @@ input,select,textarea{font-family:var(--font-ui);font-size:15px;line-height:1.45
   .platform-brand-row .brand-wordmark img{width:44px}
   .platform-brand-row b{font-size:13px}
 }
+
+/* KMTrend heading readability: scoped to article copy; phrase wrappers are opt-in. */
+.article-page .article-body :is(h2,h3){
+  font-size:clamp(20px,1.9vw,26px);
+  font-weight:700;
+  line-height:1.34;
+  letter-spacing:normal;
+  text-wrap:balance;
+  word-break:normal;
+  hyphens:none;
+}
+@media(max-width:700px){
+  .article-page .article-body :is(h2,h3){font-size:20px}
+}
+:is(h1,h2,h3,h4) span.km-heading-phrase{
+  display:inline;
+  white-space:nowrap;
+  color:inherit;
+  font:inherit;
+  letter-spacing:inherit;
+}
+:is(h1,h2,h3,h4) span.km-heading-atom{display:inline-block}
