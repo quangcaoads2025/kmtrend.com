@@ -98,6 +98,7 @@ jobs:
                 if(path==='/dich-vu/'){
                   for(const name of ['facebook','tiktok','instagram','youtube','telegram','shopee','ai-chip','cloud-server','digital-account']){
                     const icon=t.locator('.service-card-icon img[src$="/'+name+'.svg"]').last();
+                    await icon.scrollIntoViewIfNeeded({timeout:5000});
                     if(!await icon.evaluate(async el=>{await el.decode();return el.naturalWidth>0 && el.clientWidth>0})) errors.push(['icon',name]);
                   }
                   await t.locator('a[href="/dich-vu/#technology"]').first().click({timeout:4000});
