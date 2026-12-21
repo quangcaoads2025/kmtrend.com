@@ -24,22 +24,71 @@ if (menuButton && mainNav) {
 
 // Map service URLs to the existing form contract. Only named services enter analytics.
 const kmServices = {"zalo":["Quảng cáo Zalo",0],"facebook":["Quảng cáo Facebook",0],"google":["Quảng cáo Google",0],"oa":["Thiết lập Zalo OA",2],"tiktok":["Quảng cáo TikTok",0],"web":["Thiết kế website",1],"seo":["SEO website",5],"page":["Chăm sóc Fanpage",2],"maps":["Google Maps",5]};
-const kmParam = new URLSearchParams(location.search).get('dich-vu');
-const kmSelected = Object.hasOwn(kmServices, kmParam) ? kmParam : '';
-function kmTrack(event, service = kmSelected) {
-  window.dataLayer = window.dataLayer || [];
-  window.dataLayer.push({event, km_service:service, km_path:location.pathname});
+const kmPaths = ["/","/gioi-thieu/","/dich-vu/","/mang-xa-hoi/","/quy-trinh/","/du-an/","/lien-he/","/bai-viet/","/chinh-sach-bao-mat/","/dich-vu/quang-cao-zalo/","/dich-vu/quang-cao-facebook/","/dich-vu/quang-cao-google/","/dich-vu/zalo-oa/","/dich-vu/quang-cao-tiktok/","/dich-vu/thiet-ke-website/","/dich-vu/seo-website/","/dich-vu/cham-soc-fanpage/","/bai-viet/facebook-bi-vo-hieu-hoa/","/bai-viet/tu-khoa-phu-dinh-cach-loc-truy-van-lang-phi-ngan-sach/","/bai-viet/toi-uu-trang-dich-google-ads-de-cai-thien-ty-le-chuyen-doi/","/bai-viet/thiet-lap-theo-doi-chuyen-doi-google-ads-dung-ngay-tu-dau/","/bai-viet/retargeting-facebook-ads-thiet-ke-thong-diep-theo-muc-do-quan-tam/","/bai-viet/quy-trinh-kiem-tra-pixel-va-su-kien-chuyen-doi-truoc-khi-chay-quang-cao/","/bai-viet/khi-nao-nen-dung-tep-rong-va-khi-nao-can-tep-khach-hang-tuy-chinh/","/bai-viet/huong-dan-doc-cpm-ctr-cpc-va-cpa-de-tim-dung-diem-nghen/","/bai-viet/huong-dan-viet-mau-quang-cao-tim-kiem-ro-loi-ich-va-dung-nhu-cau/","/bai-viet/google-performance-max-chuan-bi-du-lieu-va-tai-san-truoc-khi-chay/","/bai-viet/cau-truc-nhom-quang-cao-tim-kiem-giup-tang-do-lien-quan/","/bai-viet/cau-truc-chien-dich-meta-ads-gon-nhe-giup-han-che-phan-manh-du-lieu/","/bai-viet/cach-doc-search-terms-de-tim-co-hoi-tang-don-hang/","/bai-viet/cach-xay-bo-noi-dung-quang-cao-facebook-theo-5-goc-tiep-can/","/bai-viet/cach-phan-bo-ngan-sach-thu-nghiem-quang-cao-facebook-cho-doanh-nghiep-nho/","/bai-viet/cach-nghien-cuu-tu-khoa-google-ads-theo-y-dinh-mua-hang/","/bai-viet/cach-giam-tan-suat-quang-cao-cao-ma-khong-lam-mat-hieu-qua/","/bai-viet/cach-dung-gia-tri-chuyen-doi-de-toi-uu-theo-doanh-thu-thay-vi-so-luong/","/bai-viet/cach-chon-dung-muc-tieu-chien-dich-facebook-ads-theo-hanh-trinh-khach-hang/","/bai-viet/checklist-toi-uu-trang-dich-truoc-khi-tang-ngan-sach-meta-ads/","/bai-viet/checklist-kiem-tra-chien-dich-google-ads-moi-tuan/","/bai-viet/xay-kich-ban-nhan-tin-cham-soc-khach-hang-tu-zalo-oa/","/bai-viet/tiktok-first-la-gi-va-cach-lam-noi-dung-tu-nhien-hon/","/bai-viet/tiktok-creative-center-cach-tim-cam-hung-ma-khong-sao-chep-thuong-hieu/","/bai-viet/thiet-ke-video-doc-9-16-ro-thong-diep-tren-man-hinh-nho/","/bai-viet/thiet-ke-hinh-anh-zalo-ads-de-doc-tren-thiet-bi-di-dong/","/bai-viet/quang-cao-bai-viet-zalo-oa-cach-xay-noi-dung-keo-luot-doc-chat-luong/","/bai-viet/quy-trinh-thu-nghiem-hook-trong-3-giay-dau-video/","/bai-viet/khi-nao-nen-lam-moi-mau-quang-cao-tiktok/","/bai-viet/huong-dan-viet-noi-dung-zalo-ads-ro-rang-va-de-duoc-duyet/","/bai-viet/cong-thuc-video-tiktok-ads-3-phan-thu-hut-chung-minh-keu-goi/","/bai-viet/cach-doc-chi-so-giu-chan-de-cai-thien-video-quang-cao/","/bai-viet/cach-dat-kpi-va-theo-doi-ctr-cho-chien-dich-zalo-ads/","/bai-viet/cach-do-hieu-qua-zalo-ads-ngoai-so-luot-nhap/","/bai-viet/cach-xay-kho-y-tuong-video-ngan-cho-doanh-nghiep-dia-phuong/","/bai-viet/cach-phoi-hop-zalo-oa-va-quang-cao-de-cham-soc-khach-hang/","/bai-viet/cach-phan-vung-dia-ly-khi-quang-cao-cho-doanh-nghiep-dia-phuong/","/bai-viet/cach-ket-hop-noi-dung-nguoi-that-va-quang-cao-chuyen-doi/","/bai-viet/cach-chon-hinh-thuc-zalo-ads-phu-hop-muc-tieu-kinh-doanh/","/bai-viet/checklist-quay-video-tiktok-bang-dien-thoai-cho-doanh-nghiep-nho/","/bai-viet/checklist-chinh-sach-noi-dung-truoc-khi-gui-duyet-zalo-ads/","/bai-viet/toi-uu-anh-webp-va-kich-thuoc-hien-thi-de-cai-thien-toc-do/","/bai-viet/storytelling-thuong-hieu-ke-chuyen-co-muc-tieu-kinh-doanh/","/bai-viet/schema-article-la-gi-va-cach-trien-khai-json-ld-cho-bai-viet/","/bai-viet/seo-la-gi-lo-trinh-toi-uu-website-tu-nen-tang-den-noi-dung/","/bai-viet/quy-trinh-bien-tap-noi-dung-giup-han-che-loi-va-trung-y/","/bai-viet/lich-noi-dung-30-ngay-cho-doanh-nghiep-nho/","/bai-viet/khung-aida-ung-dung-dung-trong-bai-ban-hang-va-trang-dich-vu/","/bai-viet/internal-link-cach-lien-ket-bai-viet-de-tang-suc-manh-chu-de/","/bai-viet/cau-truc-heading-h1-h2-h3-giup-bai-viet-de-doc-va-de-hieu/","/bai-viet/cach-xay-cum-chu-de-noi-dung-cho-website-dich-vu/","/bai-viet/cach-xay-chan-dung-nguoi-doc-truoc-khi-viet-noi-dung/","/bai-viet/cach-viet-tieu-de-co-loi-ich-ma-khong-giat-gan/","/bai-viet/cach-viet-title-va-meta-description-hap-dan-nhung-khong-nhoi-tu-khoa/","/bai-viet/cach-viet-cta-tu-nhien-va-dung-giai-doan-khach-hang/","/bai-viet/cach-dung-cau-hoi-thuong-gap-de-tao-noi-dung-huu-ich/","/bai-viet/cach-cap-nhat-bai-cu-de-duy-tri-thu-hang-tim-kiem/","/bai-viet/cach-bien-mot-chu-de-thanh-10-dinh-dang-noi-dung-khac-nhau/","/bai-viet/core-web-vitals-cac-chi-so-quan-trong-can-theo-doi/","/bai-viet/checklist-danh-gia-chat-luong-bai-viet-truoc-khi-dang/","/bai-viet/checklist-seo-on-page-truoc-khi-xuat-ban-bai-viet/","/bai-viet/xay-chuong-trinh-khuyen-mai-ma-khong-lam-giam-gia-tri-thuong-hieu/","/bai-viet/utm-la-gi-cach-dat-ten-utm-nhat-quan-cho-moi-chien-dich/","/bai-viet/quan-ly-ton-kho-va-noi-dung-de-han-che-huy-don/","/bai-viet/phan-tich-pheu-xem-san-pham-them-gio-va-thanh-toan/","/bai-viet/phan-biet-luot-nhap-phien-truy-cap-khach-hang-tiem-nang-va-don-hang/","/bai-viet/ga4-nhung-bao-cao-co-ban-doanh-nghiep-nen-theo-doi/","/bai-viet/du-lieu-ben-thu-nhat-cach-thu-thap-minh-bach-va-huu-ich/","/bai-viet/cach-dat-muc-tieu-do-luong-truoc-khi-chay-chien-dich/","/bai-viet/cach-do-loi-nhuan-that-sau-phi-san-va-chi-phi-quang-cao/","/bai-viet/cach-xay-dashboard-marketing-tap-trung-vao-chi-so-kinh-doanh/","/bai-viet/cach-viet-mo-ta-san-pham-ro-thong-tin-va-de-ra-quyet-dinh/","/bai-viet/cach-toi-uu-tieu-de-san-pham-tren-san-thuong-mai-dien-tu/","/bai-viet/cach-tinh-cac-roas-va-loi-nhuan-dong-gop/","/bai-viet/cach-phoi-hop-quang-cao-san-voi-noi-dung-mang-xa-hoi/","/bai-viet/cach-kiem-tra-du-lieu-chuyen-doi-bi-thieu-hoac-trung/","/bai-viet/cach-cham-soc-danh-gia-khach-hang-sau-mua/","/bai-viet/checklist-doi-soat-so-lieu-quang-cao-moi-thang/","/bai-viet/checklist-van-hanh-gian-hang-trong-ngay-chien-dich-lon/","/bai-viet/bo-anh-san-pham-can-co-de-tang-do-tin-cay-khi-mua-online/","/bai-viet/attribution-la-gi-va-vi-sao-cac-nen-tang-bao-cao-khac-nhau/","/bai-viet/xay-de-xuat-gia-tri-khac-biet-cho-doanh-nghiep-dich-vu/","/bai-viet/tu-dong-hoa-tiep-nhan-khach-hang-tiem-nang-tu-website/","/bai-viet/tu-dong-hoa-bao-cao-quang-cao-bat-dau-tu-dau/","/bai-viet/rui-ro-khi-dung-ai-tao-noi-dung-hang-loat-va-cach-kiem-soat/","/bai-viet/quy-trinh-kiem-duyet-noi-dung-ai-truoc-khi-xuat-ban/","/bai-viet/pheu-marketing-da-kenh-vai-tro-cua-tung-diem-cham/","/bai-viet/phan-khuc-khach-hang-cach-chon-nhom-uu-tien-de-trien-khai/","/bai-viet/lap-ke-hoach-thu-nghiem-marketing-theo-gia-thuyet/","/bai-viet/khi-nao-doanh-nghiep-nen-thue-ngoai-hoat-dong-marketing/","/bai-viet/cach-dat-muc-tieu-marketing-gan-voi-muc-tieu-doanh-thu/","/bai-viet/cach-danh-gia-mot-chien-dich-ngoai-cac-chi-so-be-noi/","/bai-viet/cach-xay-thu-vien-prompt-marketing-cho-doi-ngu/","/bai-viet/cach-phoi-hop-doi-ban-hang-va-marketing-de-tang-ty-le-chot/","/bai-viet/cach-lap-ke-hoach-ngan-sach-marketing-theo-quy/","/bai-viet/cach-ket-hop-chatbot-va-nhan-vien-tu-van-hop-ly/","/bai-viet/cach-dung-ai-ho-tro-nghien-cuu-noi-dung-ma-van-giu-chat-rieng/","/bai-viet/cach-chuan-hoa-du-lieu-de-ai-ho-tro-tot-hon/","/bai-viet/checklist-bao-mat-khi-ket-noi-cong-cu-tu-dong-hoa/","/bai-viet/bo-checklist-trien-khai-chien-dich-marketing-tich-hop/","/bai-viet/ai-ho-tro-phan-loai-phan-hoi-khach-hang-nhu-the-nao/","/bai-viet/tai-khoan-facebook-bi-khoa/","/bai-viet/dich-vu-tao-vi-tri-google-maps-va-zalo/"];
+const kmSlugs = {facebook:'quang-cao-facebook',google:'quang-cao-google',zalo:'quang-cao-zalo',oa:'zalo-oa',page:'cham-soc-fanpage',web:'thiet-ke-website',tiktok:'quang-cao-tiktok',seo:'seo-website'};
+const kmPath = location.pathname.replace(/index\.html$/, '');
+const kmParams = new URLSearchParams(location.search);
+const kmParam = kmParams.get('dich-vu');
+const kmSelected = kmPath==='/lien-he/' && Object.hasOwn(kmServices,kmParam) ? kmParam : '';
+const kmCurrent = Object.keys(kmSlugs).find(k=>kmPath==='/dich-vu/'+kmSlugs[k]+'/') || kmSelected;
+const kmChannels=['google_ads','facebook_ads','google','facebook','zalo','tiktok','other','direct'];
+// Keep only a known website path and a channel label. Never store raw queries or ad IDs.
+function kmOrigin() {
+  const src=(kmParams.get('utm_source')||'').toLowerCase();
+  const paid=/^(cpc|ppc|paid|paid_social|paid_search|cpm)$/.test((kmParams.get('utm_medium')||'').toLowerCase());
+  let host='';
+  try {host=new URL(document.referrer).hostname;} catch {}
+  if(kmParams.has('gclid')||kmParams.has('wbraid')||kmParams.has('gbraid'))return 'google_ads';
+  if(['facebook','fb','meta','instagram'].includes(src))return paid?'facebook_ads':'facebook';
+  if(src==='google')return paid?'google_ads':'google';
+  if(src==='zalo'||src==='tiktok')return src;
+  if(src)return 'other';
+  if(/(^|\.)google\.(com|com\.vn|vn)$/.test(host))return 'google';
+  if(/(^|\.)(facebook|instagram)\.com$/.test(host)||kmParams.has('fbclid'))return 'facebook';
+  if(/(^|\.)zalo\.(me|vn)$/.test(host))return 'zalo';
+  if(/(^|\.)tiktok\.com$/.test(host))return 'tiktok';
+  return host && host!==location.hostname?'other':'direct';
 }
-document.addEventListener('click', e => {
+const kmFirst=(()=>{
+  let first={entry:kmPaths.includes(kmPath)?kmPath:'/',channel:kmOrigin()};
+  try {
+    const old=JSON.parse(sessionStorage.getItem('km.first.v2'));
+    if(old && Date.now()-old.ts<1800000 && old.ts<=Date.now() && kmPaths.includes(old.entry) && kmChannels.includes(old.channel))
+      first={entry:old.entry,channel:old.channel};
+    sessionStorage.setItem('km.first.v2',JSON.stringify({...first,ts:Date.now()}));
+  }catch{}
+  return first;
+})();
+function kmTrack(event,service=kmCurrent) {
+  try {
+    window.dataLayer=window.dataLayer||[];
+    const params={km_service:service || 'general',km_entry:kmFirst.entry,km_channel:kmFirst.channel};
+    // The four existing events are sent by GTM. Only send the distinct contact click directly.
+    function command(){window.dataLayer.push(arguments);}
+    if(event==='contact_click'){
+      command('event',event,{...params,send_to:'G-G75KQR6QBR'});
+    }else{
+      command('set',params);
+      window.dataLayer.push({event,...params,km_path:kmPath});
+    }
+  }catch{}
+}
+document.addEventListener('click',e=>{
   const a=e.target.closest('a[href]');
-  if (!a) return;
-  if (a.protocol==='tel:') kmTrack('click_phone');
-  else if (a.hostname==='zalo.me') kmTrack('click_zalo');
-  else if (a.origin===location.origin && a.pathname==='/lien-he/') {
+  if(!a)return;
+  if(a.protocol==='tel:')kmTrack('click_phone');
+  else if(a.hostname==='zalo.me')kmTrack('click_zalo');
+  else if(a.origin===location.origin && a.pathname==='/lien-he/'){
     const key=new URL(a.href).searchParams.get('dich-vu');
-    kmTrack('request_quote', Object.hasOwn(kmServices,key)?key:'');
+    if(a.hasAttribute('data-quote') && Object.hasOwn(kmServices,key))kmTrack('request_quote',key);
+    else kmTrack('contact_click');
   }
 });
+function kmLeadKey(value){
+  if(kmSelected && kmServices[kmSelected][1]===leadForm.elements.namedItem('service').selectedIndex-1)return kmSelected;
+  const labels={'Facebook Ads':'facebook','Google Ads':'google','TikTok Ads':'tiktok','Zalo Ads':'zalo','Website & Landing Page':'web','Website & phần mềm':'web','Quảng cáo đa nền tảng':'ads','Nội dung & Mạng xã hội':'social','AI & Automation':'automation','Đo lường & Dữ liệu':'analytics','Sàn TMĐT':'shop','Dịch vụ mạng xã hội':'social'};
+  return Object.hasOwn(labels,value)?labels[value]:'general';
+}
 const leadForm = document.getElementById('leadForm');
 if (leadForm && leadForm.elements.namedItem('phone')) {
   const status = document.getElementById('formStatus');
@@ -57,7 +106,12 @@ if (leadForm && leadForm.elements.namedItem('phone')) {
     const note=leadForm.elements.namedItem('message');
     if (select && note && !note.value) {
       select.selectedIndex=index+1;
-      note.value='Tôi cần tư vấn và báo giá dịch vụ '+label+'. ';
+      const preset='Tôi cần tư vấn và báo giá dịch vụ '+label+'. ';
+      note.value=preset;
+      select.addEventListener('change',()=>{
+        if(note.value===preset && select.selectedIndex!==index+1)note.value='';
+        else if(!note.value && select.selectedIndex===index+1)note.value=preset;
+      });
     }
   }
   let busy = false;
@@ -76,6 +130,11 @@ if (leadForm && leadForm.elements.namedItem('phone')) {
     data.source = location.pathname.replace(/index\.html$/, '');
     data.name = data.name.trim();
     data.message = data.message.trim();
+    const kmService = kmLeadKey(data.service);
+    const attribution = '[KM|' + kmService + '|' + kmFirst.channel + '|' + kmFirst.entry + ']';
+    // Preserve user text and the existing server contract even for long messages.
+    if (data.message.length + attribution.length + 1 <= 1500)
+      data.message = (data.message + '\n' + attribution).trim();
     if (!/^[\p{L}\p{M} .'’\-]{2,80}$/u.test(data.name) || !/\p{L}.*\p{L}/u.test(data.name)) {
       fullName.setCustomValidity('Vui lòng nhập họ tên có ít nhất hai chữ cái.');
       fullName.reportValidity();
@@ -95,7 +154,7 @@ if (leadForm && leadForm.elements.namedItem('phone')) {
       if (!response.ok) throw Error();
       const result = await response.json();
       if (result.ok === true && result.verified === true) {
-        kmTrack('generate_lead', kmSelected || data.service);
+        kmTrack('generate_lead', kmService);
         leadForm.reset();
         show('is-success','KMTrend đã nhận yêu cầu tư vấn của bạn.');
       } else if (result.duplicate) {
@@ -214,7 +273,7 @@ if (siteSearch) {
     if (!pages) {
       statusLine.textContent='Đang tải danh sách trang…';
       try {
-        const response=await fetch('/assets/km-search-1216.json?v=e233f7b53d');
+        const response=await fetch('/assets/km-search-1216.json?v=70c8cdff69');
         if(!response.ok) throw Error();
         pages=(await response.json()).map(([url,name,description,content])=>({url,name,description,title:normalize(name),body:normalize(name+' '+description+' '+content)}));
       } catch {
