@@ -18,3 +18,6 @@
 @media(max-width:1000px){.kmduo,.kmcols{grid-template-columns:1fr;gap:18px}.kmwrap{padding:28px 18px}.kmpage{font-size:16px}.kmbrief,.kmcols article,.kmcase{padding:18px}.kmpage .kmwrap{padding-right:56px}}
 @media(min-width:1001px) and (max-width:1280px){.kmpage .kmwrap{padding-inline:76px}}
 .kmduo a[href^=tel]{display:inline-block;white-space:nowrap;margin-top:10px}
+.kmcompare{margin:20px 0;overflow-wrap:anywhere}.kmcompare table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:16px;line-height:1.55;color:#102b46}
+.kmcompare caption{text-align:left;font-weight:750;padding:0 0 12px}.kmcompare th,.kmcompare td{border:1px solid #cad9e9;padding:12px;text-align:left;vertical-align:top}.kmcompare th{width:34%;background:#edf5ff}.kmcompare td{background:#fff}
+@media(max-width:520px){.kmcompare th,.kmcompare td{padding:8px;font-size:15px}}
