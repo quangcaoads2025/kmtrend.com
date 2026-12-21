@@ -1,0 +1,13 @@
+#du-toan{scroll-margin-top:115px;margin:30px 0;padding:clamp(16px,3vw,32px);border:1px solid #cfdaec;border-radius:22px;background:linear-gradient(135deg,#f5f9ff,#fffcf7);overflow-wrap:anywhere}
+#du-toan h2{margin:8px 0;font-size:clamp(23px,3vw,32px);line-height:1.25}
+#du-toan .kmnum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:16px;margin:20px 0}
+#du-toan label{display:flex;flex-direction:column;justify-content:space-between;gap:8px;color:#142948;font-size:16px;font-weight:650;line-height:1.45}
+#du-toan input{box-sizing:border-box;width:100%;min-width:0;padding:12px;background:white;border:1px solid #6681a3;border-radius:9px;color:#142948;font:inherit}
+#du-toan .kmres{background:#102748;color:white;border-radius:14px;padding:18px}
+#du-toan output{display:block;font-size:clamp(20px,2.5vw,28px);font-weight:750;line-height:1.25;margin-bottom:8px}
+#du-toan .kmnote{font-size:16px;color:#ebf5ff}
+#du-toan button{font:inherit;font-size:16px;font-weight:650;padding:10px 14px;border:1px solid #325483;color:#183b68;border-radius:24px;background:white;margin:10px 5px 4px 0;cursor:pointer}
+#du-toan [data-copy]{background:#16467a;color:white}
+#du-toan .kmstatus{display:block;font-size:15px}
+#du-toan :focus-visible{outline:3px solid #b7390c;outline-offset:3px}
+.kmpage .kmcalcjump{display:block;margin-top:18px;font-weight:650;text-decoration:underline}
