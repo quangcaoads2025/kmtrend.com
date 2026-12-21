@@ -22,6 +22,24 @@ if (menuButton && mainNav) {
   window.matchMedia('(max-width: 1199px)').addEventListener?.('change', () => setMenu(false));
 }
 
+// Map service URLs to the existing form contract. Only named services enter analytics.
+const kmServices = {"zalo":["Quảng cáo Zalo",0],"facebook":["Quảng cáo Facebook",0],"google":["Quảng cáo Google",0],"oa":["Thiết lập Zalo OA",2],"tiktok":["Quảng cáo TikTok",0],"web":["Thiết kế website",1],"seo":["SEO website",5],"page":["Chăm sóc Fanpage",2],"maps":["Google Maps",5]};
+const kmParam = new URLSearchParams(location.search).get('dich-vu');
+const kmSelected = Object.hasOwn(kmServices, kmParam) ? kmParam : '';
+function kmTrack(event, service = kmSelected) {
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push({event, km_service:service, km_path:location.pathname});
+}
+document.addEventListener('click', e => {
+  const a=e.target.closest('a[href]');
+  if (!a) return;
+  if (a.protocol==='tel:') kmTrack('click_phone');
+  else if (a.hostname==='zalo.me') kmTrack('click_zalo');
+  else if (a.origin===location.origin && a.pathname==='/lien-he/') {
+    const key=new URL(a.href).searchParams.get('dich-vu');
+    kmTrack('request_quote', Object.hasOwn(kmServices,key)?key:'');
+  }
+});
 const leadForm = document.getElementById('leadForm');
 if (leadForm && leadForm.elements.namedItem('phone')) {
   const status = document.getElementById('formStatus');
@@ -33,6 +51,15 @@ if (leadForm && leadForm.elements.namedItem('phone')) {
     status.classList.add(kind);
     status.textContent = message;
   };
+  if (kmSelected && location.pathname==='/lien-he/') {
+    const [label, index]=kmServices[kmSelected];
+    const select=leadForm.elements.namedItem('service');
+    const note=leadForm.elements.namedItem('message');
+    if (select && note && !note.value) {
+      select.selectedIndex=index+1;
+      note.value='Tôi cần tư vấn và báo giá dịch vụ '+label+'. ';
+    }
+  }
   let busy = false;
   fullName.addEventListener('input', () => fullName.setCustomValidity(''));
   phone.addEventListener('input', () => phone.setCustomValidity(''));
@@ -68,6 +95,7 @@ if (leadForm && leadForm.elements.namedItem('phone')) {
       if (!response.ok) throw Error();
       const result = await response.json();
       if (result.ok === true && result.verified === true) {
+        kmTrack('generate_lead', kmSelected || data.service);
         leadForm.reset();
         show('is-success','KMTrend đã nhận yêu cầu tư vấn của bạn.');
       } else if (result.duplicate) {
@@ -186,7 +214,7 @@ if (siteSearch) {
     if (!pages) {
       statusLine.textContent='Đang tải danh sách trang…';
       try {
-        const response=await fetch('/assets/km-search-1216.json?v=25c8bbccb9');
+        const response=await fetch('/assets/km-search-1216.json?v=e233f7b53d');
         if(!response.ok) throw Error();
         pages=(await response.json()).map(([url,name,description,content])=>({url,name,description,title:normalize(name),body:normalize(name+' '+description+' '+content)}));
       } catch {
