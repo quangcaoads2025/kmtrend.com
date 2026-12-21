@@ -10,6 +10,13 @@ jobs:
   layout:
     runs-on: ubuntu-latest
     timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    env:
+      SHARD: ${{ matrix.shard }}
+      SHARDS: ${{ strategy.job-total }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -22,13 +29,18 @@ jobs:
           const {chromium}=require('playwright-core'),fs=require('fs');
           (async()=>{
             const b=await chromium.launch({channel:'chrome'}),errors=[],urls=[...fs.readFileSync(process.env.GITHUB_WORKSPACE+'/sitemap.xml','utf8').matchAll(/<loc>https:\/\/kmtrend.com([^<]+)<\/loc>/g)].map(m=>m[1]);
+            const shard=Number(process.env.SHARD), count=Number(process.env.SHARDS);
+            if(!Number.isInteger(shard)||!Number.isInteger(count)||shard<0||shard>=count||!urls.length)throw Error("Invalid sitemap or shard");
+            const total=urls.length;
+            urls.splice(0,total,...urls.filter((_,i)=>i%count===shard));
+            console.log({shard,count,total,pages:urls.length});
             let n=0; const expected=urls.length*13; const rootIds=[...fs.readFileSync(process.env.GITHUB_WORKSPACE+"/index.html","utf8").matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
-            await Promise.all(Array.from({length:4},async()=>{
+            await Promise.all(Array.from({length:2},async()=>{
               const t=await b.newPage();
               await t.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:8765/')?r.continue():r.abort());
               t.on('pageerror',e=>errors.push(e.message));
               while(urls.length){
-                const path=urls.shift();
+                const path=urls.shift(); console.log(path);
                 const response=await t.goto('http://127.0.0.1:8765'+path);
                 if(!response.ok())errors.push(path);
                 await t.setViewportSize({width:390,height:844});
