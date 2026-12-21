@@ -226,8 +226,8 @@ socialTabs.forEach((tab, index) => {
 const backTopButton = document.querySelector('.floating-back-top');
 const register = document.querySelector('.floating-register-cta');
 const syncFloatingTools = () => {
-  backTopButton?.classList.toggle('is-visible', window.scrollY > 260);
-  register?.classList.toggle('is-visible', window.scrollY >= 80);
+  backTopButton?.classList.toggle('is-visible', !!backTopButton.closest('#km-contact-options') || window.scrollY > 260);
+  register?.classList.toggle('is-visible', !!register.closest('#km-contact-options') || window.scrollY >= 80);
 };
 window.addEventListener('scroll', syncFloatingTools, { passive: true });
 window.addEventListener('pageshow', syncFloatingTools);
@@ -307,8 +307,7 @@ if (siteSearch) {
 (() => {
   const bar=document.querySelector('.floating-contact');
   const extras=document.querySelector('.floating-conversion-tools');
-  const footer=document.querySelector('footer');
-  if(!bar||!extras||!footer)return;
+  if(!bar||!extras)return;
   const mobile=matchMedia('(max-width:700px)');
   const menu=document.createElement('div');
   menu.id='km-contact-options';
@@ -326,18 +325,20 @@ if (siteSearch) {
   const update=()=>{
     toggle(false);
     if(mobile.matches){
-      footer.before(extras);
-      menu.append(...links);
+      extras.style.padding='6px 0 2px';
+      menu.append(...links,extras);
       bar.append(trigger,menu);
       bar.classList.add('km-collapsible');
     }else{
+      extras.style.removeProperty('padding');
       bar.classList.remove('km-collapsible');
       bar.append(...links);
       trigger.remove();menu.remove();bar.after(extras);
     }
+    syncFloatingTools();
   };
   trigger.onclick=()=>toggle(menu.hidden);
-  document.addEventListener('click',e=>{if(!menu.hidden && (!bar.contains(e.target)||e.target.closest('a')))toggle(false)});
+  document.addEventListener('click',e=>{if(!menu.hidden && (!bar.contains(e.target)||e.target.closest('a,.floating-back-top')))toggle(false)});
   document.addEventListener('focusin',e=>{if(!bar.contains(e.target))toggle(false)});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){toggle(false);trigger.focus({preventScroll:true})}});
   mobile.addEventListener('change',update);
