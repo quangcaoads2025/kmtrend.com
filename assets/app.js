@@ -63,9 +63,9 @@ function kmTrack(event,service=kmCurrent) {
   try {
     window.dataLayer=window.dataLayer||[];
     const params={km_service:service || 'general',km_entry:kmFirst.entry,km_channel:kmFirst.channel};
-    // The four existing events are sent by GTM. Only send the distinct contact click directly.
+    // The four existing events are sent by GTM. Use distinct names for interactions outside the existing GTM triggers.
     function command(){window.dataLayer.push(arguments);}
-    if(event==='contact_click'){
+    if(['contact_click','click_messenger','km_form_begin'].includes(event)){
       command('event',event,{...params,send_to:'G-G75KQR6QBR'});
     }else{
       command('set',params);
@@ -77,6 +77,7 @@ document.addEventListener('click',e=>{
   const a=e.target.closest('a[href]');
   if(!a)return;
   if(a.protocol==='tel:')kmTrack('click_phone');
+  else if(a.hostname==='m.me')kmTrack('click_messenger');
   else if(a.hostname==='zalo.me')kmTrack('click_zalo');
   else if(a.origin===location.origin && a.pathname==='/lien-he/'){
     const key=new URL(a.href).searchParams.get('dich-vu');
@@ -93,6 +94,11 @@ const leadForm = document.getElementById('leadForm');
 if (leadForm && leadForm.elements.namedItem('phone')) {
   const status = document.getElementById('formStatus');
   const button = leadForm.querySelector('button[type=submit]');
+  // Separate from GA4 enhanced measurement form_start. Never send field values.
+  leadForm.addEventListener('input', () => {
+    const service = leadForm.elements.namedItem('service');
+    kmTrack('km_form_begin', kmCurrent || (service ? kmLeadKey(service.value) : 'general'));
+  }, {once:true});
   const fullName = leadForm.elements.namedItem('name');
   const phone = leadForm.elements.namedItem('phone');
   const show = (kind, message) => {
