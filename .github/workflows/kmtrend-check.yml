@@ -48,6 +48,9 @@ jobs:
                 if(await t.locator('.floating-register-cta,.km-register,.footer-contact-button').evaluateAll(es=>es.length!==3||es.some(e=>e.getAttribute('href')!='/lien-he/')))errors.push(['link',path]);
                 if(path==='/gioi-thieu/'){
                   await t.evaluate(()=>scrollTo({top:95,behavior:'instant'}));
+                  if(await t.locator('.floating-conversion-tools').isVisible())errors.push('mobile tools outside menu');
+                  await t.click('.km-bubble',{timeout:4000});
+                  await t.locator('#km-contact-options .floating-back-top').waitFor({timeout:3500});
                   await t.click('.floating-register-cta',{timeout:4000});
                   if(!t.url().endsWith('/lien-he/')||await t.evaluate(()=>scrollY!==0))errors.push('floating signup');
                   await t.goBack();
@@ -131,7 +134,13 @@ jobs:
                 }
                 if(path==='/'||path==='/gioi-thieu/'){
                   await t.evaluate(()=>window.scrollTo({top:document.body.scrollHeight,behavior:'instant'}));
+                  const compact=t.viewportSize().width<=700;
+                  if(compact)await t.click('.km-bubble',{timeout:4000});
                   await t.locator('.floating-register-cta.is-visible').waitFor({timeout:3500});
+                  if(compact){
+                    await t.keyboard.press('Escape');
+                    await t.locator('#km-contact-options').waitFor({state:'hidden',timeout:3500});
+                  }
                 }
                 for(const width of [320,375,390,430,481,701,768,1024,1199,1200,1280,1440,1920]){
                   await t.setViewportSize({width,height:width===768?360:850});
