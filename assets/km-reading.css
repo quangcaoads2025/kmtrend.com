@@ -1,28 +1,9 @@
-/* Use the article gutter on both sides. Keep the quick actions together below the reading area. */
 @media(max-width:1280px){
  .kmpage .kmwrap{padding-inline:clamp(17px,4vw,32px)}
  .kmpage .kmduo>*{min-width:0}
- .floating-contact{left:12px;right:auto;bottom:calc(10px + env(safe-area-inset-bottom))!important;flex-direction:row;gap:6px;align-items:center}
- .floating-contact .contact-fab{width:44px;height:44px;animation:none}
- .floating-contact .fab-core{width:40px;height:40px}
- .floating-contact .fab-tooltip{display:none}
- .floating-conversion-tools{right:12px;bottom:calc(10px + env(safe-area-inset-bottom));gap:6px}
- .floating-back-top{width:44px;height:44px}
- .floating-register-cta{min-height:44px;padding-block:0}
- body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
- html{scroll-padding-bottom:calc(80px + env(safe-area-inset-bottom))}
-}
-@media(max-width:360px){
- .floating-contact{left:4px;gap:0}
- .floating-conversion-tools{right:4px;gap:2px}
- .floating-contact .contact-fab{width:42px}
 }
 @media(max-width:700px){
  .blog-library .offerlinks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
  .blog-library .offerlinks a{display:flex;align-items:center;min-height:44px;border-radius:12px;border:1px solid #d4e0ef;background:#f4f8fe;padding:9px 10px;line-height:1.35;font-size:15px;text-decoration:none;overflow-wrap:anywhere}
  .blog-library .offerlinks a:is(:hover,:focus-visible){border-color:#104e9a;text-decoration:underline}
-}
-@media(max-width:1280px){
- .floating-contact::before{content:"";position:fixed;inset:auto 0 0;height:calc(64px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #dee5ee;box-shadow:0 -4px 18px #1027480a;pointer-events:none;z-index:-1}
- .floating-contact .contact-fab::before,.floating-contact .contact-fab::after{animation:none;display:none}
 }

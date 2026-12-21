@@ -302,3 +302,45 @@ if (siteSearch) {
     }
   });
 }
+
+// Compact mobile contact launcher. Keep the original links and tracking.
+(() => {
+  const bar=document.querySelector('.floating-contact');
+  const extras=document.querySelector('.floating-conversion-tools');
+  const footer=document.querySelector('footer');
+  if(!bar||!extras||!footer)return;
+  const mobile=matchMedia('(max-width:700px)');
+  const menu=document.createElement('div');
+  menu.id='km-contact-options';
+  const trigger=document.createElement('button');
+  trigger.type='button';
+  trigger.className='km-bubble';
+  trigger.setAttribute('aria-controls',menu.id);
+  trigger.innerHTML='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 25 4 28l1.5-7a12 12 0 1 1 5 5Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><g fill="currentColor"><circle cx="11" cy="15.5" r="1.55"/><circle cx="16" cy="15.5" r="1.55"/><circle cx="21" cy="15.5" r="1.55"/></g></svg><span aria-hidden="true">×</span>';
+  const links=Array.from(bar.querySelectorAll('.contact-fab'));
+  const toggle=open=>{
+    trigger.setAttribute('aria-expanded',String(open));
+    trigger.setAttribute('aria-label',open?'Đóng liên hệ':'Mở liên hệ nhanh');
+    menu.hidden=!open;
+  };
+  const update=()=>{
+    toggle(false);
+    if(mobile.matches){
+      footer.before(extras);
+      menu.append(...links);
+      bar.append(trigger,menu);
+      bar.classList.add('km-collapsible');
+    }else{
+      bar.classList.remove('km-collapsible');
+      bar.append(...links);
+      trigger.remove();menu.remove();bar.after(extras);
+    }
+  };
+  trigger.onclick=()=>toggle(menu.hidden);
+  document.addEventListener('click',e=>{if(!menu.hidden && (!bar.contains(e.target)||e.target.closest('a')))toggle(false)});
+  document.addEventListener('focusin',e=>{if(!bar.contains(e.target))toggle(false)});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){toggle(false);trigger.focus({preventScroll:true})}});
+  mobile.addEventListener('change',update);
+  window.addEventListener('pageshow',()=>toggle(false));
+  update();
+})();
