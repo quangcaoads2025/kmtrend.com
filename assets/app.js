@@ -351,3 +351,104 @@ if (siteSearch) {
   window.addEventListener('pageshow',()=>toggle(false));
   update();
 })();
+
+// Enhance the two existing links only when both catalogue pages are available.
+if (menuButton && mainNav) {
+  const mobile = matchMedia('(max-width: 1199px)');
+  const header = mainNav.closest('header');
+  const entries = [];
+  let current, timer;
+  function show(entry) {
+    clearTimeout(timer);
+    current = entry;
+    for (const item of entries) {
+      item.button.setAttribute('aria-expanded', String(item === entry));
+      if (item === entry && !item.panel.firstChild) {
+        item.panel.append(item.contents);
+        configure(item.panel);
+      }
+      item.panel.hidden = item !== entry;
+    }
+    header.classList.toggle('km-browsing', !!entry);
+    if (entry) {
+      mainNav.scrollTop = 0;
+      entry.panel.scrollTop = 0;
+    }
+  }
+  function close(returnFocus = false) {
+    const previous = current;
+    show(null);
+    mainNav.classList.remove('open');
+    menuButton.setAttribute('aria-expanded','false');
+    menuButton.setAttribute('aria-label','Mở menu');
+    if (returnFocus) (mobile.matches ? menuButton : previous?.button)?.focus({preventScroll:true});
+  }
+  function layout() {
+    close();
+    entries.forEach(item=>configure(item.panel));
+  }
+  function configure(panel) {
+      panel.querySelectorAll('details').forEach((group,i) => {
+        group.open = !mobile.matches || i === 0;
+        group.querySelector('summary').tabIndex = mobile.matches ? 0 : -1;
+      });
+  }
+  function addPanel(path,id,content,allLabel) {
+    const link = mainNav.querySelector('a[href="'+path+'"]');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = link.className + ' km-switch';
+    button.textContent = link.textContent;
+    button.setAttribute('aria-controls',id);
+    const panel = document.createElement('div');
+    panel.id = id;
+    panel.className = 'km-catalog';
+    panel.setAttribute('role','region');
+    panel.setAttribute('aria-label',link.textContent);
+    panel.innerHTML = '<div class="km-columns">'+content+'</div><div class="km-all"><a href="'+path+'">'+allLabel+' →</a><button type="button">Đóng ×</button></div>';
+    const contents = document.createDocumentFragment();
+    const entry = {button,panel,contents};
+    entries.push(entry);
+    link.replaceWith(button,panel);
+    panel.querySelector('button').onclick = () => close(true);
+    panel.querySelectorAll('details').forEach(group=>{
+      group.addEventListener('toggle',()=>{
+        if (!mobile.matches || !group.open) return;
+        for (const sibling of group.parentElement.children) if (sibling !== group) sibling.open=false;
+      });
+    });
+    contents.append(...panel.childNodes);
+    button.addEventListener('pointerenter', e=>{
+      if (!mobile.matches && e.pointerType === 'mouse') show(entry);
+    });
+    button.onclick = e=>{
+      if (current === entry && !mobile.matches && (!e.detail || !matchMedia('(hover:hover)').matches)) close();
+      else show(entry);
+    };
+  }
+  if (header && mainNav.querySelector('a[href="/dich-vu/"]') && mainNav.querySelector('a[href="/mang-xa-hoi/"]')) {
+    addPanel('/dich-vu/','km-services-list',`<details open><summary><img loading="lazy" width="27" height="27" alt="" src="/assets/brands/google-ads.svg">Quảng cáo</summary><a href="/dich-vu/quang-cao-facebook/">Quảng cáo Facebook</a><a href="/dich-vu/quang-cao-google/">Quảng cáo Google</a><a href="/dich-vu/quang-cao-tiktok/">Quảng cáo TikTok</a><a href="/dich-vu/quang-cao-zalo/">Quảng cáo Zalo</a></details><details open><summary><img loading="lazy" width="27" height="27" alt="" src="/assets/brands/meta.svg">Quản trị kênh</summary><a href="/dich-vu/cham-soc-fanpage/">Chăm sóc Fanpage</a><a href="/dich-vu/zalo-oa/">Thiết lập Zalo OA</a><a href="/dich-vu/#verification">Xác minh tài khoản</a><a href="/dich-vu/#ecommerce">Vận hành sàn thương mại điện tử</a></details><details open><summary><img loading="lazy" width="27" height="27" alt="" src="/assets/brands/cloud-server.svg">Website và công nghệ</summary><a href="/dich-vu/thiet-ke-website/">Thiết kế website</a><a href="/dich-vu/seo-website/">SEO website</a><a href="/dich-vu/#maps">Google Maps doanh nghiệp</a><a href="/dich-vu/#technology">AI và tự động hóa</a></details>`,'Xem tất cả dịch vụ');
+    addPanel('/mang-xa-hoi/','km-social-list',`<details open><summary><img loading="lazy" width="27" height="27" alt="" src="/assets/brands/facebook.svg">Facebook</summary><a href="/dich-vu/quang-cao-facebook/">Chạy quảng cáo Facebook</a><a href="/mang-xa-hoi/?kenh=facebook&amp;nhom=heart#social">Tăng tương tác</a><a href="/mang-xa-hoi/?kenh=facebook&amp;nhom=page#social">Chăm sóc Fanpage và nhóm</a><a href="/mang-xa-hoi/?kenh=facebook&amp;nhom=tick#social">Tư vấn tick xanh Fanpage</a><a href="/mang-xa-hoi/?kenh=facebook&amp;nhom=lock#social">Hỗ trợ tài khoản và Fanpage</a></details><details open><summary><img loading="lazy" width="27" height="27" alt="" src="/assets/brands/tiktok.svg">TikTok</summary><a href="/dich-vu/quang-cao-tiktok/">Chạy quảng cáo TikTok</a><a href="/mang-xa-hoi/?kenh=tiktok&amp;nhom=heart#social">Tương tác và lượt xem</a><a href="/mang-xa-hoi/?kenh=tiktok&amp;nhom=page#social">Phát triển kênh TikTok</a><a href="/mang-xa-hoi/?kenh=tiktok&amp;nhom=play#social">Livestream và TikTok Shop</a></details><details open><summary><img loading="lazy" width="27" height="27" alt="" src="/assets/brands/instagram.svg">Instagram</summary><a href="/mang-xa-hoi/?kenh=instagram&amp;nhom=heart#social">Tăng tương tác</a><a href="/mang-xa-hoi/?kenh=instagram&amp;nhom=play#social">Video, Story và livestream</a><a href="/mang-xa-hoi/?kenh=instagram&amp;nhom=page#social">Quản trị nội dung</a></details><details open><summary><img loading="lazy" width="27" height="27" alt="" src="/assets/brands/youtube.svg">YouTube</summary><a href="/mang-xa-hoi/?kenh=youtube&amp;nhom=play#social">Phát triển kênh và SEO video</a><a href="/mang-xa-hoi/?kenh=youtube&amp;nhom=heart#social">Tương tác và người đăng ký</a><a href="/mang-xa-hoi/?kenh=youtube&amp;nhom=grid#social">Lượt xem và livestream</a></details><details open><summary><img loading="lazy" width="27" height="27" alt="" src="/assets/brands/nentangkhac-64.webp">Nền tảng khác</summary><a href="/dich-vu/quang-cao-zalo/">Chạy quảng cáo Zalo</a><a href="/dich-vu/zalo-oa/">Thiết lập Zalo OA</a><a href="/mang-xa-hoi/?kenh=others&amp;nhom=tick#social">Google Maps và hồ sơ doanh nghiệp</a><a href="/mang-xa-hoi/?kenh=others&amp;nhom=heart#social">Threads, Telegram và X</a><a href="/mang-xa-hoi/?kenh=others&amp;nhom=grid#social">Shopee và Lazada</a></details><details open><summary><img loading="lazy" width="27" height="27" alt="" src="/assets/brands/slack-ui-64.webp">Phần mềm</summary><a href="/dich-vu/thiet-ke-website/">Thiết kế website</a><a href="/mang-xa-hoi/?kenh=software&amp;nhom=play#social">Thiết kế và sáng tạo</a><a href="/mang-xa-hoi/?kenh=software&amp;nhom=grid#social">Văn phòng và lưu trữ</a><a href="/mang-xa-hoi/?kenh=software&amp;nhom=tick#social">Tài khoản Premium</a><a href="/mang-xa-hoi/?kenh=software&amp;nhom=ads#social">AI và tự động hóa</a></details>`,'Xem tất cả nền tảng');
+    mainNav.classList.add('km-enhanced');
+    layout();
+    mobile.addEventListener('change',layout);
+    menuButton.addEventListener('click',()=>show(mainNav.classList.contains('open') ? entries[0] : null));
+    document.addEventListener('click',e=>{
+      if (current && !menuButton.contains(e.target) && (!mainNav.contains(e.target) || e.target.closest('a'))) close();
+    });
+    document.addEventListener('keydown',e=>{
+      if (e.key==='Escape' && current) close(true);
+    });
+    document.addEventListener('focusin',e=>{
+      if (current && !mainNav.contains(e.target) && !menuButton.contains(e.target)) close();
+    });
+    header.addEventListener('pointerleave',e=>{
+      if (!mobile.matches && e.pointerType==='mouse' && !current?.panel.contains(document.activeElement))
+        timer=setTimeout(()=>show(null),220);
+    });
+    header.addEventListener('pointerenter',()=>clearTimeout(timer));
+    mainNav.querySelectorAll(':scope > a').forEach(a=>a.addEventListener('pointerenter',()=>{
+      if(!mobile.matches)show(null);
+    }));
+  }
+}
