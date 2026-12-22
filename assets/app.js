@@ -328,7 +328,7 @@ if (siteSearch) {
   const bar=document.querySelector('.floating-contact');
   const extras=document.querySelector('.floating-conversion-tools');
   if(!bar||!extras)return;
-  const mobile=matchMedia('(max-width:700px)');
+  const mobile=matchMedia('(max-width:1199px), (max-height:480px)');
   const menu=document.createElement('div');
   menu.id='km-contact-options';
   const trigger=document.createElement('button');
@@ -337,6 +337,8 @@ if (siteSearch) {
   trigger.setAttribute('aria-controls',menu.id);
   trigger.innerHTML='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 25 4 28l1.5-7a12 12 0 1 1 5 5Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><g fill="currentColor"><circle cx="11" cy="15.5" r="1.55"/><circle cx="16" cy="15.5" r="1.55"/><circle cx="21" cy="15.5" r="1.55"/></g></svg><span aria-hidden="true">×</span>';
   const links=Array.from(bar.querySelectorAll('.contact-fab'));
+  menu.setAttribute('role','group');
+  menu.setAttribute('aria-label','Kênh liên hệ');
   const toggle=open=>{
     trigger.setAttribute('aria-expanded',String(open));
     trigger.setAttribute('aria-label',open?'Đóng liên hệ':'Mở liên hệ nhanh');
@@ -345,12 +347,10 @@ if (siteSearch) {
   const update=()=>{
     toggle(false);
     if(mobile.matches){
-      extras.style.padding='6px 0 2px';
       menu.append(...links,extras);
       bar.append(trigger,menu);
       bar.classList.add('km-collapsible');
     }else{
-      extras.style.removeProperty('padding');
       bar.classList.remove('km-collapsible');
       bar.append(...links);
       trigger.remove();menu.remove();bar.after(extras);
@@ -510,23 +510,6 @@ document.addEventListener('input',event=>{
   tool.dataset.measured=[...seen,id].join(' ');
   kmTrack('km_tool_use',kmCurrent || 'general',id);
 });
-(()=>{
- const chat=document.querySelector('.floating-contact');
- if(!chat)return;
- let pending=false;
- function read(){
-  pending=false;
-  const mobile=innerWidth<=700 && !chat.matches(':focus-within') && !chat.querySelector('[aria-expanded=true]');
-  const x=innerWidth-42,y=innerHeight-44;
-  const covers=mobile && [y-18,y,y+18].some(v=>document.elementsFromPoint(x,v).some(el=>el.matches('main :is(p,li,input,textarea,label,a,summary,button,td,output)')));
-  chat.classList.toggle('km-reading-mode',covers);
- }
- const refresh=()=>{if(!pending){pending=true;requestAnimationFrame(read)}};
- ['scroll','resize','load'].forEach(type=>window.addEventListener(type,refresh,{passive:true}));
- document.addEventListener('click',refresh);
- read();
-})();
-
 (() => {
   const editor = document.querySelector('footer a[href="/ban-bien-tap/"]');
   if (!editor || document.querySelector('footer a[href="/chinh-sach/"]')) return;
