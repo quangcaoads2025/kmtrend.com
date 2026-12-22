@@ -1,0 +1,29 @@
+name: Prepare KMTrend resource library
+on:
+  push:
+    branches: [km-prepare-batch48]
+    paths: [.github/workflows/site.patch.gz]
+permissions:
+  contents: write
+jobs:
+  prepare:
+    if: github.repository == 'quangcaoads2025/kmtrend.com' && github.actor == 'quangcaoads2025' && github.ref == 'refs/heads/km-prepare-batch48'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+      - name: Verify source and publish only reviewed site files to a new branch
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD^^{tree})" = "7b937708ff033dbccbc95c57765192745bb2a82d"
+          echo "2ad6b188b7d66a6b8449623bd8d4ec9512ef616ca60ef151f3828259947a68fc  .github/workflows/site.patch.gz" | sha256sum -c -
+          gzip -dc .github/workflows/site.patch.gz > "$RUNNER_TEMP/site.patch"
+          git switch -c km-resources-batch48 HEAD^
+          git apply --index --whitespace=nowarn "$RUNNER_TEMP/site.patch"
+          test "$(git write-tree)" = "185a9893fe8d05a7e78e3bc4723e754f7e78fc4c"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Bổ sung thư viện, hướng dẫn nghiệm thu và 75 tình huống thực hành"
+          git push origin HEAD:refs/heads/km-resources-batch48
