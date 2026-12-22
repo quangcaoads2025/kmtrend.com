@@ -1,0 +1,50 @@
+#social.social-solutions{padding:44px 0!important;scroll-margin-top:82px}
+#social .social-heading{margin-bottom:22px!important}
+#social .social-heading :is(h1,h2){margin:6px 0 0!important}
+#social .social-tabs{gap:8px!important;margin-bottom:14px!important}
+#social .social-tab{border-radius:12px;display:flex;align-items:center;justify-content:center;gap:7px;min-width:0}
+#social .social-tab.active{background:#e9f3ff;border-color:#2364ba;color:#133b86;box-shadow:inset 0 -2px #2364ba}
+#social .social-panels{border-radius:18px!important;box-shadow:0 5px 22px #2437590d!important}
+#social .social-panel{padding:8px 22px!important;min-height:0!important;text-align:left;border-radius:18px}
+#social .km-title{font-size:17px!important;font-weight:700;margin:9px 0;color:#12223d}
+#social .km-direct,#social .km-group>summary,.km-scope>summary{display:flex;align-items:center;cursor:pointer;list-style:none;gap:12px;min-height:54px;color:#172d49;font-weight:600;font-size:16px;line-height:1.4;text-decoration:none;text-align:left;padding:9px 0}
+#social .km-direct,#social .km-group{border-top:1px solid #e3eaf3}
+.km-group summary::-webkit-details-marker,.km-scope summary::-webkit-details-marker{display:none}
+#social .social-panel svg{width:20px;height:20px;flex:none;fill:none;stroke:#2563af;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.km-group summary:after,.km-scope summary:after,.km-direct:after{content:"";flex:none;width:8px;height:8px;border-right:2px solid #527193;border-bottom:2px solid #527193;transform:rotate(45deg);margin:0 6px 3px auto}
+.km-direct:after{transform:rotate(-45deg);margin-bottom:0}
+details[open].km-group summary:after,details[open].km-scope summary:after{transform:rotate(225deg);margin-bottom:-4px}
+#social .km-group[open]>summary,#social .km-direct:hover,#social summary:hover{color:#1258a1}
+#social .km-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:#f4f8fe;padding:4px 16px;margin-bottom:12px;border-radius:12px;column-gap:18px}
+#social .km-options a,.km-go,.km-compare{color:#104f92;text-decoration:underline;text-underline-offset:3px;font-weight:600}
+#social .km-options>a,.km-go,.km-compare{display:flex;align-items:center;min-height:44px;font-size:15px;line-height:1.45;padding:9px 0}
+#social .km-options .km-pick{color:#213d5b;text-decoration:none;font-weight:500;gap:10px;border-bottom:1px solid #dbe5f2}
+#social .km-pick:after{content:"Hỏi giá";white-space:nowrap;margin-left:auto;font-size:13px;font-weight:600;color:#12549a}
+#social .km-options p,#social .km-options>a:not(.km-pick){grid-column:1/-1}
+#social .km-options p{font-size:14px;margin:10px 0;line-height:1.6}
+.km-compare{justify-content:center;margin-top:10px}
+#social :is(summary,a):focus-visible,.km-scope summary:focus-visible{outline:2px solid #155abc;outline-offset:-2px;border-radius:5px}
+#leadForm{scroll-margin-top:96px}
+.services-grid-pro .service-card-pro:has(.km-scope){min-height:0;padding:20px}
+.services-grid-pro:has(.km-scope){align-items:start}
+.service-card-pro .km-intro{font-size:15px;line-height:1.55;margin:12px 0;color:#455975}
+.km-scope{border-top:1px solid #dfe7f1}
+.km-scope>summary{min-height:44px;font-size:15px}
+.km-scope ul{padding-bottom:14px}
+@media(max-width:700px){
+#social.social-solutions{padding:26px 0!important}
+#social .social-heading{margin-bottom:16px!important}
+#social .social-heading :is(h1,h2){font-size:23px!important}
+#social .social-tabs{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
+#social .social-tab{padding:7px 1px!important;font-size:clamp(11px,3.2vw,14px)!important;flex-direction:column;gap:5px;line-height:1.25;min-height:60px}
+#social .social-tab img{width:22px!important;height:22px!important;object-fit:contain}
+#social .social-panel{padding:4px 15px!important}
+#social .km-direct,#social .km-group>summary{gap:9px;font-size:15px;min-height:51px}
+#social .km-options{grid-template-columns:minmax(0,1fr);padding:3px 10px}
+#social .km-options>a{font-size:14px}
+}
+.km-group,.km-direct{scroll-margin-top:100px}
+#social .km-direct.km-pick:after{content:"Hỏi giá";width:auto;height:auto;transform:none;display:block;border:none;margin:0 0 0 auto}
+#social .km-direct.km-pick{flex-wrap:wrap;row-gap:2px}
+#social .km-direct.km-pick span{flex:1;min-width:100px}
+.service-card-pro:has(.km-scope) .service-card-head{margin-bottom:0}
