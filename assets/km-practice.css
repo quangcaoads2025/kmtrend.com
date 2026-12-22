@@ -1,0 +1,6 @@
+.km-practice{margin:30px 0;padding:clamp(16px,4vw,28px);background:#f2f7fc;border-radius:16px;border:1px solid #c8d9eb;color:#102744}
+.km-practice .km-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px}
+.km-practice label{display:flex;flex-direction:column;justify-content:space-between;font-size:15px;font-weight:600;line-height:1.45}
+.km-practice input{display:block;width:100%;min-width:0;min-height:44px;font-size:17px;margin-top:6px;border:1px solid #687e94;color:#102744;background:white;padding:8px;border-radius:8px}
+.km-practice output{display:block;font-weight:bold;line-height:1.55;margin:20px 0;padding-left:14px;border-left:4px solid #c04119;overflow-wrap:anywhere}
+.km-practice button{font:inherit;color:#104b85;text-decoration:underline;cursor:pointer;min-height:44px;border:0;background:none}
