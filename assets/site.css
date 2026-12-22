@@ -1330,7 +1330,6 @@ svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-l
 }
 
 @media(max-width:700px){
-  html{scroll-padding-bottom:calc(78px + env(safe-area-inset-bottom))}
   .floating-contact{
     right:10px;
     bottom:calc(66px + env(safe-area-inset-bottom)) !important;
@@ -1348,8 +1347,6 @@ svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-l
   .floating-contact .fab-core{width:40px;height:40px}
   .floating-back-top svg{width:19px;height:19px}
   .floating-contact .fab-icon{transform-origin:center}
-  body:has(:is(input,textarea,select):focus) :is(.floating-contact,.floating-conversion-tools){visibility:hidden;opacity:0;pointer-events:none}
-  body:has(:is(input,textarea,select):focus) :is(.floating-contact,.floating-conversion-tools) *{pointer-events:none;visibility:hidden}
 }
 
 @media(prefers-reduced-motion:reduce){
@@ -1610,16 +1607,21 @@ input,select,textarea{font-family:var(--font-ui);font-size:15px;line-height:1.45
 /* Prevent only a genuine hyphenated word from splitting; headings otherwise use natural spaces. */
 :is(h1,h2,h3,h4,h5,h6) .km-heading-token{white-space:nowrap}
 
-@media(max-width:700px){
+@media(max-width:1199px), (max-height:480px){
+ html{scroll-padding-bottom:calc(84px + env(safe-area-inset-bottom))}
  .floating-contact.km-collapsible{right:max(16px,env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom))!important;z-index:94}
- body:has(.km-collapsible) .floating-conversion-tools{position:static;justify-content:center;padding:14px 74px 14px 12px;background:transparent;gap:12px}
+ #km-contact-options .floating-conversion-tools{position:static;justify-content:center;padding:6px 0 2px;gap:10px}
+ #km-contact-options .floating-register-icon,#km-contact-options .floating-register-text small{display:none}
+ #km-contact-options .floating-register-cta{min-height:44px;padding:0 10px;border-radius:22px}
+ #km-contact-options .floating-back-top{width:44px;height:44px}
+ #km-contact-options .fab-core{width:40px;height:40px}
  .km-bubble{display:grid;place-items:center;position:relative;width:54px;height:54px;padding:0;background:linear-gradient(145deg,#13a58e 0%,#087263 54%,#064d48);color:white;border:2px solid white;border-radius:50%;box-shadow:0 5px 17px #07372f40,inset 0 1px 2px #ffffff4d;cursor:pointer;touch-action:manipulation}
  .km-bubble svg{width:29px;height:29px}
  .km-bubble span{font:32px/1 system-ui;transform:translateY(-2px)}
  .km-bubble[aria-expanded=true] svg,.km-bubble[aria-expanded=false] span,#km-contact-options[hidden]{display:none}
  .km-bubble[aria-expanded=false]::before{content:"";position:absolute;inset:-2px;border-radius:50%;box-shadow:0 0 0 2px #0b9077;pointer-events:none;animation:kmHalo 2.3s ease-out 2 forwards}
  .km-bubble:active{transform:scale(.94)}
- #km-contact-options{position:absolute;bottom:64px;right:0;display:grid;gap:2px;padding:6px;border:1px solid #d7e8e5;border-radius:22px;background:#fff;box-shadow:0 10px 36px #122c4740;max-height:calc(100dvh - 98px - env(safe-area-inset-bottom));overflow:auto;animation:kmOpen .18s ease-out}
+ #km-contact-options{position:absolute;bottom:64px;right:0;display:grid;gap:2px;padding:6px;border:1px solid #d7e8e5;border-radius:22px;background:#fff;box-shadow:0 10px 36px #122c4740;max-height:calc(100vh - 184px - env(safe-area-inset-bottom));max-height:calc(100dvh - 184px - env(safe-area-inset-bottom));overflow:auto;overscroll-behavior:contain;animation:kmOpen .18s ease-out}
  #km-contact-options .contact-fab{display:flex;flex-direction:row-reverse;justify-content:flex-end;gap:13px;width:179px;height:54px;padding:5px 8px;border-radius:16px;text-decoration:none;animation:none}
  #km-contact-options .contact-fab:hover{background:#f0f8f6}
  #km-contact-options .fab-tooltip{position:static;display:block;transform:none;visibility:inherit;opacity:1;padding:0;background:none;box-shadow:none;font-size:16px;color:#142945;transition:none}
@@ -1717,7 +1719,6 @@ input,select,textarea{font-family:var(--font-ui);font-size:15px;line-height:1.45
  .services-page .services-hero{padding-block:30px!important}
  .services-hero-grid{display:block!important}
  .services-hero-actions{gap:8px!important}
- .floating-contact.km-collapsible.km-reading-mode:not(:focus-within){opacity:.32;transform:scale(.78);transform-origin:bottom right}
  .km-inputs{gap:0}
 }
 @media(max-width:700px){
