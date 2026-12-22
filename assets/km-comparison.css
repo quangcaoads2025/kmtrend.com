@@ -1,0 +1,16 @@
+.km-compare{border-collapse:collapse;width:100%;margin:0 0 1.5rem;color:#24364e;font-size:clamp(.875rem,2vw,1rem);line-height:1.5}
+.km-compare caption{text-align:left;font-weight:700;padding-bottom:.6rem}
+.km-compare th,.km-compare td{text-align:left;vertical-align:top;padding:.65em;border:1px solid #ccd7e6;overflow-wrap:normal}
+.km-compare thead{background:#eaf2ff;color:#12396b}
+.km-compare tbody th{background:#f6f9fd}
+.km-demo{margin:1rem 0 1.5rem;color:#183051}
+.km-demo-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:.75rem}
+.km-demo-panel{position:relative;aspect-ratio:9/16;border-radius:14px;overflow:hidden;background:linear-gradient(#f5f9ff,#bad4f5);border:1px solid #bfd2ec;display:grid;place-items:center}
+.km-demo-panel:before{content:"";width:44%;height:30%;background:#275391;border-radius:12% 12% 18% 18%;box-shadow:inset 0 -1em #183a6b}
+.km-demo-panel:after{content:"";position:absolute;right:5%;top:44%;width:10%;aspect-ratio:1;border-radius:50%;background:white;box-shadow:0 1.6em white,0 3.2em white}
+.km-demo-panel b{position:absolute;left:7%;bottom:15%;background:#fff;padding:.2em .45em;border-radius:6px;font-size:clamp(.78rem,2.5vw,1rem)}
+.km-demo-panel:last-child b{bottom:69%}
+.km-demo-panel span{position:absolute;bottom:0;left:0;right:0;height:21%;background:#132e51ed;color:white;display:grid;place-items:center;font-size:.82rem}
+.km-demo-pair{max-width:450px;margin-inline:auto}
+.km-demo figcaption{font-size:.92rem;line-height:1.6}
+@media(max-width:390px){.km-compare th,.km-compare td{padding:.55em .27em}}
