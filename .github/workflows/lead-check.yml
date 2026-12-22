@@ -19,3 +19,4 @@ jobs:
           node .github/tests/leads.mjs
           npm install --prefix "$RUNNER_TEMP" --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
           NODE_PATH="$RUNNER_TEMP/node_modules" node .github/tests/forms.cjs
+          NODE_PATH="$RUNNER_TEMP/node_modules" node .github/tests/services.cjs
