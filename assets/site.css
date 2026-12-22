@@ -1655,11 +1655,11 @@ input,select,textarea{font-family:var(--font-ui);font-size:15px;line-height:1.45
 .km-all button{color:#526581;font-weight:400;min-height:38px}
 /* Give the uppercase navigation enough room at the narrow desktop breakpoint. */
 @media(min-width:1200px) and (max-width:1350px){
- .premium-header-inner{width:calc(100% - 20px)!important;gap:6px!important}
+ .premium-header-inner{width:calc(100% - 12px)!important;gap:4px!important}
 }
 @media(min-width:1200px){
- .premium-main-nav.km-enhanced{border:0!important;background:none!important;box-shadow:none!important;padding:0!important;height:100%;gap:0!important}
- .premium-main-nav.km-enhanced > .nav-link{height:100%!important;font-size:clamp(13px,1.07vw,15px)!important;padding:0 clamp(2px,calc(2.8vw - 31px),11px)!important;text-transform:uppercase;border-radius:0!important;background:none!important;transform:none!important}
+ .premium-main-nav.km-enhanced{border:0!important;background:none!important;box-shadow:none!important;padding:0!important;height:100%;gap:0!important;max-width:none!important;justify-self:center}
+ .premium-main-nav.km-enhanced > .nav-link{flex:none;height:100%!important;font-size:clamp(13px,1.07vw,15px)!important;padding:0 clamp(2px,calc(2.8vw - 31px),11px)!important;text-transform:uppercase;border-radius:0!important;background:none!important;transform:none!important}
  .premium-main-nav.km-enhanced .nav-link.active:not([aria-expanded=true]){box-shadow:none!important}
 }
 @media(max-width:1199px){
