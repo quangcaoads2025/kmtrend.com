@@ -50,10 +50,11 @@ jobs:
                   await t.evaluate(()=>scrollTo({top:95,behavior:'instant'}));
                   if(await t.locator('.floating-conversion-tools').isVisible())errors.push('mobile tools outside menu');
                   const arrow=t.locator('.km-collapsible > .floating-back-top');
-                  await t.evaluate(()=>scrollTo({top:650,behavior:'instant'}));
-                  await t.waitForFunction(()=>scrollY>=640,null,{timeout:3500});
+                  await arrow.waitFor({timeout:3500});
+                  await t.evaluate(()=>scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}));
+                  await t.waitForFunction(()=>scrollY+innerHeight>=document.documentElement.scrollHeight-1,null,{timeout:3500});
                   await t.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true)))));
-                  if(await arrow.isVisible())errors.push('arrow on downward scroll');
+                  if(!await arrow.evaluate(el=>el.classList.contains('is-visible')))errors.push('missing arrow at footer');
                   await t.evaluate(()=>scrollTo({top:400,behavior:'instant'}));
                   await arrow.waitFor({timeout:3500});
                   await arrow.click({timeout:4000});

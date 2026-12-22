@@ -437,21 +437,15 @@ socialTabs.forEach((tab, index) => {
 });
 
 
-// Desktop uses a distance threshold. On mobile reveal the arrow only on the way back.
+// Keep the arrow available in both scroll directions, including at the footer.
 const backTopButton = document.querySelector('.floating-back-top');
 const register = document.querySelector('.floating-register-cta');
-let floatingFrame = 0, mobileBar = null, showMobileTop = false;
-let lastScrollY = window.scrollY;
+let floatingFrame = 0, mobileBar = null;
 const syncFloatingTools = () => {
-  const y = Math.max(0, Math.min(window.scrollY, document.documentElement.scrollHeight - innerHeight));
-  if (mobileBar) {
-    // Ignore tiny finger movements and elastic overscroll.
-    if (y <= 80 || y >= lastScrollY + 8) showMobileTop = false;
-    else if (y <= lastScrollY - 8) showMobileTop = true;
-    if (y <= 80 || Math.abs(y - lastScrollY) >= 8) lastScrollY = y;
-    mobileBar.classList.toggle('has-back-top', showMobileTop);
-  }
-  backTopButton?.classList.toggle('is-visible', mobileBar ? showMobileTop : y > 260);
+  const y = window.scrollY;
+  const showTop = y > (mobileBar ? 80 : 260);
+  mobileBar?.classList.toggle('has-back-top', showTop);
+  backTopButton?.classList.toggle('is-visible', showTop);
   register?.classList.toggle('is-visible', !!mobileBar || y >= 80);
 };
 window.addEventListener('scroll', () => {
@@ -570,8 +564,6 @@ if (siteSearch) {
     }
     bar.classList.remove('has-back-top');
     mobileBar = mobile.matches ? bar : null;
-    lastScrollY = window.scrollY;
-    showMobileTop = false;
     syncFloatingTools();
   };
   trigger.onclick=()=>toggle(menu.hidden);
