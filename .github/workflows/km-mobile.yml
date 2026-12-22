@@ -1,0 +1,29 @@
+name: Prepare KMTrend mobile navigation
+on:
+  push:
+    branches: [km-prepare-menu44]
+    paths: [.github/workflows/site.patch.gz]
+permissions:
+  contents: write
+jobs:
+  prepare:
+    if: github.repository == 'quangcaoads2025/kmtrend.com' && github.actor == 'quangcaoads2025' && github.ref == 'refs/heads/km-prepare-menu44'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+      - name: Verify source and publish only reviewed site files to a new branch
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD^^{tree})" = "0a17f4e27f7cee2a983048acd357b41b34d52053"
+          echo "0d3c2d875c5f636c6be672dba2edae41c54cc0bc88f4bd8bab240942f630b352  .github/workflows/site.patch.gz" | sha256sum -c -
+          gzip -dc .github/workflows/site.patch.gz > "$RUNNER_TEMP/site.patch"
+          git switch -c km-mobile-menu44 HEAD^
+          git apply --index --whitespace=nowarn "$RUNNER_TEMP/site.patch"
+          test "$(git write-tree)" = "e54122a75c850a9bac2770058fe4fb36934f4135"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Thu gọn menu điện thoại và chỉ mở nhóm khi khách chọn"
+          git push origin HEAD:refs/heads/km-mobile-menu44
