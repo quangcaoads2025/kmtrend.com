@@ -31,7 +31,7 @@ const kmParams = new URLSearchParams(location.search);
 const kmParam = kmParams.get('dich-vu');
 const kmSelected = kmPath==='/lien-he/' && Object.hasOwn(kmServices,kmParam) ? kmParam : '';
 const kmCurrent = Object.keys(kmSlugs).find(k=>kmPath==='/dich-vu/'+kmSlugs[k]+'/') || kmSelected;
-const kmChannels=['google_ads','facebook_ads','google','facebook','zalo','tiktok','other','direct'];
+const kmChannels=['google_ads','facebook_ads','google','facebook','zalo','tiktok','zalo_ads','tiktok_ads','other','direct'];
 // Keep only a known website path and a channel label. Never store raw queries or ad IDs.
 function kmOrigin() {
   const src=(kmParams.get('utm_source')||'').toLowerCase();
@@ -41,7 +41,7 @@ function kmOrigin() {
   if(kmParams.has('gclid')||kmParams.has('wbraid')||kmParams.has('gbraid'))return 'google_ads';
   if(['facebook','fb','meta','instagram'].includes(src))return paid?'facebook_ads':'facebook';
   if(src==='google')return paid?'google_ads':'google';
-  if(src==='zalo'||src==='tiktok')return src;
+  if(src==='zalo'||src==='tiktok')return paid ? src+'_ads' : src;
   if(src)return 'other';
   if(/(^|\.)google\.(com|com\.vn|vn)$/.test(host))return 'google';
   if(/(^|\.)(facebook|instagram)\.com$/.test(host)||kmParams.has('fbclid'))return 'facebook';
@@ -103,6 +103,15 @@ if (leadForm && leadForm.elements.namedItem('phone')) {
   }, {once:true});
   const fullName = leadForm.elements.namedItem('name');
   const phone = leadForm.elements.namedItem('phone');
+  const consent = leadForm.elements.namedItem('consent');
+  const consentMessage = 'Vui lòng đồng ý với Chính sách bảo mật trước khi gửi yêu cầu.';
+  consent?.addEventListener('change', () => {
+    consent.setCustomValidity('');
+    if (consent.checked && status.textContent === consentMessage) {
+      status.classList.remove('is-error');
+      status.textContent = '';
+    }
+  });
   const show = (kind, message) => {
     status.classList.remove('is-error','is-success','is-sending');
     status.classList.add(kind);
@@ -138,6 +147,7 @@ if (leadForm && leadForm.elements.namedItem('phone')) {
   fullName.addEventListener('input', () => fullName.setCustomValidity(''));
   phone.addEventListener('input', () => phone.setCustomValidity(''));
   leadForm.addEventListener('invalid', event => {
+    if (event.target === consent) consent.setCustomValidity(consentMessage);
     if (event.target === phone) {
       phone.setCustomValidity('Nhập số di động 10 chữ số bắt đầu bằng 03, 05, 07, 08 hoặc 09.');
     }
@@ -152,9 +162,11 @@ if (leadForm && leadForm.elements.namedItem('phone')) {
     data.message = data.message.trim();
     const kmService = kmLeadKey(data.service);
     const attribution = '[KM|' + kmService + '|' + kmFirst.channel + '|' + kmFirst.entry + ']';
-    // Preserve user text and the existing server contract even for long messages.
+    // Keep the legacy suffix for short requests until the receiver is upgraded.
     if (data.message.length + attribution.length + 1 <= 1500)
       data.message = (data.message + '\n' + attribution).trim();
+    else
+      data.attribution = attribution;
     if (!/^[\p{L}\p{M} .'’\-]{2,80}$/u.test(data.name) || !/\p{L}.*\p{L}/u.test(data.name)) {
       fullName.setCustomValidity('Vui lòng nhập họ tên có ít nhất hai chữ cái.');
       fullName.reportValidity();
@@ -293,7 +305,7 @@ if (siteSearch) {
     if (!pages) {
       statusLine.textContent='Đang tải danh sách trang…';
       try {
-        const response=await fetch('/assets/km-search-1216.json?v=ed1dedc34a');
+        const response=await fetch('/assets/km-search-1216.json?v=e7439a3143');
         if(!response.ok) throw Error();
         pages=(await response.json()).map(([url,name,description,content])=>({url,name,description,title:normalize(name),body:normalize(name+' '+description+' '+content)}));
       } catch {

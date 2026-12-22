@@ -18,7 +18,7 @@ function doPost(e) {
     const services = contact
       ? ['Quảng cáo đa nền tảng','Website & Landing Page','Nội dung & Mạng xã hội','AI & Automation','Đo lường & Dữ liệu','Khác']
       : ['Facebook Ads','Google Ads','TikTok Ads','Zalo Ads','Sàn TMĐT','Website & phần mềm','Dịch vụ mạng xã hội'];
-    if (d.website || !services.includes(d.service) || (contact && d.consent !== 'yes') ||
+    if (d.website || !services.includes(d.service) || d.consent !== 'yes' ||
         !['/','/mang-xa-hoi/','/quy-trinh/','/lien-he/'].includes(d.source) ||
         typeof d.phone !== 'string' || !/^0[35789]\d{8}$/.test(d.phone) ||
         typeof d.name !== 'string' || !/^[\p{L}\p{M} .'’\-]{2,80}$/u.test(d.name.trim()) ||
@@ -26,6 +26,14 @@ function doPost(e) {
       return json({ok:false,invalid:true});
     d.name = d.name.trim();
     d.message = d.message.trim();
+    // Append only a bounded KM label after checking the user text limit.
+    // Older callers already include the label in message.
+    if (d.attribution !== undefined) {
+      if (typeof d.attribution !== 'string' ||
+          !/^\[KM\|[a-z0-9]{1,24}\|(google_ads|facebook_ads|zalo_ads|tiktok_ads|google|facebook|zalo|tiktok|other|direct)\|\/[a-z0-9/-]{0,200}\]$/.test(d.attribution))
+        return json({ok:false,invalid:true});
+      d.message += '\n' + d.attribution;
+    }
     lock.waitLock(6000);
     const sheet = SpreadsheetApp.openById(props.getProperty('SHEET_ID')).getSheetByName('KMTrend.com');
     if (!sheet || sheet.getLastRow()<1) return json({ok:false});

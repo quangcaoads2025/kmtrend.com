@@ -13,5 +13,8 @@
   ['pointerdown','keydown','touchstart','scroll'].forEach((event) =>
     window.addEventListener(event, load, {once:true, passive:true})
   );
-  window.addEventListener('load', () => window.setTimeout(load, 10000), {once:true});
+  // Start after parsing, without waiting for images or the first interaction.
+  if (document.readyState === 'loading')
+    document.addEventListener('DOMContentLoaded', load, {once:true});
+  else load();
 })();
