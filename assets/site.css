@@ -1674,6 +1674,10 @@ input,select,textarea{font-family:var(--font-ui);font-size:15px;line-height:1.45
  }
  .premium-main-nav.km-enhanced .nav-link.active:not([aria-expanded=true]){box-shadow:inset 0 -3px #c64b22!important}
 }
+@media(min-width:1200px) and (max-width:1359px){
+ .km-tools .km-register svg,.km-tools .km-call i{display:none}
+ .km-tools .km-call,.km-tools .km-register{padding-inline:12px;font-size:13px}
+}
 @media(max-width:1199px){
  .site-header:has(.km-enhanced.open){z-index:1000}
  .premium-main-nav.km-enhanced.open{display:block!important;top:calc(100% + 7px)!important;left:10px!important;right:10px!important;width:min(460px,calc(100% - 20px))!important;margin-left:auto!important;margin-right:0!important;padding:7px!important;max-height:calc(100vh - 96px);max-height:calc(100dvh - 96px - env(safe-area-inset-bottom));border-radius:18px!important;box-shadow:0 12px 32px #10244329,0 0 0 150vmax #10244324!important;scroll-padding-block:8px}
