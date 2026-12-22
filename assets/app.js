@@ -363,6 +363,10 @@ if (menuButton && mainNav) {
     current = entry;
     for (const item of entries) {
       item.button.setAttribute('aria-expanded', String(item === entry));
+      if (item === entry && !item.panel.firstChild) {
+        item.panel.append(item.contents);
+        configure(item.panel);
+      }
       item.panel.hidden = item !== entry;
     }
     header.classList.toggle('km-browsing', !!entry);
@@ -381,12 +385,13 @@ if (menuButton && mainNav) {
   }
   function layout() {
     close();
-    for (const {panel} of entries) {
+    entries.forEach(item=>configure(item.panel));
+  }
+  function configure(panel) {
       panel.querySelectorAll('details').forEach((group,i) => {
         group.open = !mobile.matches || i === 0;
         group.querySelector('summary').tabIndex = mobile.matches ? 0 : -1;
       });
-    }
   }
   function addPanel(path,id,content,allLabel) {
     const link = mainNav.querySelector('a[href="'+path+'"]');
@@ -401,7 +406,8 @@ if (menuButton && mainNav) {
     panel.setAttribute('role','region');
     panel.setAttribute('aria-label',link.textContent);
     panel.innerHTML = '<div class="km-columns">'+content+'</div><div class="km-all"><a href="'+path+'">'+allLabel+' →</a><button type="button">Đóng ×</button></div>';
-    const entry = {button,panel};
+    const contents = document.createDocumentFragment();
+    const entry = {button,panel,contents};
     entries.push(entry);
     link.replaceWith(button,panel);
     panel.querySelector('button').onclick = () => close(true);
@@ -411,6 +417,7 @@ if (menuButton && mainNav) {
         for (const sibling of group.parentElement.children) if (sibling !== group) sibling.open=false;
       });
     });
+    contents.append(...panel.childNodes);
     button.addEventListener('pointerenter', e=>{
       if (!mobile.matches && e.pointerType === 'mouse') show(entry);
     });
