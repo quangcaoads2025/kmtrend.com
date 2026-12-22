@@ -49,8 +49,18 @@ jobs:
                 if(path==='/gioi-thieu/'){
                   await t.evaluate(()=>scrollTo({top:95,behavior:'instant'}));
                   if(await t.locator('.floating-conversion-tools').isVisible())errors.push('mobile tools outside menu');
+                  const arrow=t.locator('.km-collapsible > .floating-back-top');
+                  await t.evaluate(()=>scrollTo({top:650,behavior:'instant'}));
+                  await t.waitForFunction(()=>scrollY>=640,null,{timeout:3500});
+                  await t.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true)))));
+                  if(await arrow.isVisible())errors.push('arrow on downward scroll');
+                  await t.evaluate(()=>scrollTo({top:400,behavior:'instant'}));
+                  await arrow.waitFor({timeout:3500});
+                  await arrow.click({timeout:4000});
+                  await t.waitForFunction(()=>scrollY===0,null,{timeout:3500});
+                  await arrow.waitFor({state:'hidden',timeout:3500});
                   await t.click('.km-bubble',{timeout:4000});
-                  await t.locator('#km-contact-options .floating-back-top').waitFor({timeout:3500});
+                  await t.locator('#km-contact-options .floating-register-cta').waitFor({timeout:3500});
                   await t.click('.floating-register-cta',{timeout:4000});
                   if(!t.url().endsWith('/lien-he/')||await t.evaluate(()=>scrollY!==0))errors.push('floating signup');
                   await t.goBack();

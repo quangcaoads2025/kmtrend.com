@@ -437,18 +437,25 @@ socialTabs.forEach((tab, index) => {
 });
 
 
-// Nút liên hệ, Đăng ký ngay và nút lên đầu trang — chỉ hiện sau màn hình đầu tiên để không che nội dung.
+// Desktop uses a distance threshold. On mobile reveal the arrow only on the way back.
 const backTopButton = document.querySelector('.floating-back-top');
 const register = document.querySelector('.floating-register-cta');
+let floatingFrame = 0, mobileBar = null, showMobileTop = false;
+let lastScrollY = window.scrollY;
 const syncFloatingTools = () => {
-  backTopButton?.classList.toggle('is-visible', !!backTopButton.closest('#km-contact-options') || window.scrollY > 260);
-  register?.classList.toggle('is-visible', !!register.closest('#km-contact-options') || window.scrollY >= 80);
+  const y = Math.max(0, Math.min(window.scrollY, document.documentElement.scrollHeight - innerHeight));
+  if (mobileBar) {
+    // Ignore tiny finger movements and elastic overscroll.
+    if (y <= 80 || y >= lastScrollY + 8) showMobileTop = false;
+    else if (y <= lastScrollY - 8) showMobileTop = true;
+    if (y <= 80 || Math.abs(y - lastScrollY) >= 8) lastScrollY = y;
+    mobileBar.classList.toggle('has-back-top', showMobileTop);
+  }
+  backTopButton?.classList.toggle('is-visible', mobileBar ? showMobileTop : y > 260);
+  register?.classList.toggle('is-visible', !!mobileBar || y >= 80);
 };
-// The mobile contact menu controls visibility until the next breakpoint.
-let floatingFrame = 0, toolsInMenu = false;
 window.addEventListener('scroll', () => {
   if (floatingFrame || (!backTopButton && !register)) return;
-  if (toolsInMenu) return;
   floatingFrame = requestAnimationFrame(() => {
     floatingFrame = 0;
     syncFloatingTools();
@@ -553,13 +560,18 @@ if (siteSearch) {
     if(mobile.matches){
       menu.append(...links,extras);
       bar.append(trigger,menu);
+      if (backTopButton) bar.append(backTopButton);
       bar.classList.add('km-collapsible');
     }else{
       bar.classList.remove('km-collapsible');
+      if (backTopButton) extras.append(backTopButton);
       bar.append(...links);
       trigger.remove();menu.remove();bar.after(extras);
     }
-    toolsInMenu = mobile.matches && (!register || extras.contains(register)) && (!backTopButton || extras.contains(backTopButton));
+    bar.classList.remove('has-back-top');
+    mobileBar = mobile.matches ? bar : null;
+    lastScrollY = window.scrollY;
+    showMobileTop = false;
     syncFloatingTools();
   };
   trigger.onclick=()=>toggle(menu.hidden);
