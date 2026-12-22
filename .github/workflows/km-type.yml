@@ -1,0 +1,29 @@
+name: Prepare KMTrend reading sizes
+on:
+  push:
+    branches: [km-prepare-reading58]
+    paths: [.github/workflows/site.patch.gz]
+permissions:
+  contents: write
+jobs:
+  prepare:
+    if: github.repository == 'quangcaoads2025/kmtrend.com' && github.actor == 'quangcaoads2025' && github.ref == 'refs/heads/km-prepare-reading58'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+      - name: Verify source and publish only reviewed site files to a new branch
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD^^{tree})" = "22b5376e0af003698246318c918d49c8bf8d6117"
+          echo "f03cefe01b278c88046c7764a55f994b2752f5040a6b3dbded5cf1a6f6b4da97  .github/workflows/site.patch.gz" | sha256sum -c -
+          gzip -dc .github/workflows/site.patch.gz > "$RUNNER_TEMP/site.patch"
+          git switch -c km-type-reading58 HEAD^
+          git apply --index --whitespace=nowarn "$RUNNER_TEMP/site.patch"
+          test "$(git write-tree)" = "d47437040cb12b90d35623c5ac257624d17799f5"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Đồng nhất chữ nội dung theo cỡ 15px của danh mục mạng xã hội"
+          git push origin HEAD:refs/heads/km-type-reading58
