@@ -1,0 +1,29 @@
+name: Prepare KMTrend contact halo
+on:
+  push:
+    branches: [km-prepare-halo70]
+    paths: [.github/workflows/site.patch.gz]
+permissions:
+  contents: write
+jobs:
+  prepare:
+    if: github.repository == 'quangcaoads2025/kmtrend.com' && github.actor == 'quangcaoads2025' && github.ref == 'refs/heads/km-prepare-halo70'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+      - name: Verify source and publish only reviewed site files to a new branch
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD^^{tree})" = "2364225d8e0d30b29a2cbd7e5c6ab4802fb1cb4a"
+          echo "aaddcc584e1741d5f5decfd21151c249f9ff5e1a1d29987e60539ae6435f53ab  .github/workflows/site.patch.gz" | sha256sum -c -
+          gzip -dc .github/workflows/site.patch.gz > "$RUNNER_TEMP/site.patch"
+          git switch -c km-halo-halo70 HEAD^
+          git apply --index --whitespace=nowarn "$RUNNER_TEMP/site.patch"
+          test "$(git write-tree)" = "7df458a96bbe912bb3988166655266e4d73c4c09"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Tăng vòng sáng nút chat cam từ hai lên năm nhịp"
+          git push origin HEAD:refs/heads/km-halo-halo70
