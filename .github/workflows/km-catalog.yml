@@ -1,0 +1,30 @@
+name: Adjust KMTrend menu loading
+on:
+  push:
+    branches: [km-prepare-menu42b]
+    paths: [.github/workflows/site.patch.gz]
+permissions:
+  contents: write
+jobs:
+  prepare:
+    if: github.repository == 'quangcaoads2025/kmtrend.com' && github.actor == 'quangcaoads2025' && github.ref == 'refs/heads/km-prepare-menu42b'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+      - name: Verify source and publish only reviewed site files to a new branch
+        run: |
+          set -eu
+          git fetch --depth=1 origin refs/heads/km-catalog-menu42
+          test "$(git rev-parse FETCH_HEAD^{tree})" = "64d23a0edee46207fe2eb701b118557761681452"
+          echo "30c4c510b41ee48ae858eda60b98519c90f13077d4c639ecab05fd51afb7f264  .github/workflows/site.patch.gz" | sha256sum -c -
+          gzip -dc .github/workflows/site.patch.gz > "$RUNNER_TEMP/site.patch"
+          git switch -c km-catalog-menu42 FETCH_HEAD
+          git apply --index --whitespace=nowarn "$RUNNER_TEMP/site.patch"
+          test "$(git write-tree)" = "117d260a382c56c140cac1465dbe0fbe67539af7"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Tải liên kết khi mở danh mục"
+          git push origin HEAD:refs/heads/km-catalog-menu42
