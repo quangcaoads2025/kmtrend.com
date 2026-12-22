@@ -15,6 +15,7 @@
     if(tab) root.querySelectorAll('details[open]').forEach(el=>el.open=false);
     const pick=e.target.closest('.km-pick');
     if(!pick||!service||!note||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+    e.preventDefault();
     const typed=preset && note.value.startsWith(preset)?note.value.slice(preset.length):note.value;
     const next='Tôi cần tư vấn về '+pick.dataset.topic+'. ';
     if(note.maxLength>0 && (next+typed).length>note.maxLength)return;
@@ -22,6 +23,9 @@
     preset=next;
     service.value=kind;
     note.value=next+typed;
+    form.tabIndex=-1;
+    form.focus({preventScroll:true});
+    form.scrollIntoView({block:'start',behavior:'instant'});
   });
   root.querySelectorAll('.km-group').forEach(group=>group.addEventListener('toggle',()=>{
     if(!group.open)return;
