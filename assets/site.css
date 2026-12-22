@@ -1683,3 +1683,41 @@ input,select,textarea{font-family:var(--font-ui);font-size:15px;line-height:1.45
 }
 .site-header.km-browsing{z-index:1000}
 @media(min-width:1200px){.km-enhanced .nav-link svg{display:none}}
+
+/* Service directory and decision aids */
+.km-quick,.km-directory details>div,.km-check,.km-inputs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.km-quick{margin:20px 0;max-width:650px}
+.km-quick a,.km-directory a,.km-resources,.km-guide a,.km-next a{color:#104e91;font-weight:650;text-decoration:underline;text-underline-offset:3px}
+.km-quick a,.km-directory details a{border:1px solid #d5e1ef;border-radius:12px;background:white;display:flex;align-items:center;justify-content:center;line-height:1.35;text-align:center;padding:9px;font-size:14px;min-height:46px;text-decoration:none}
+.km-quick a:hover,.km-directory details a:hover{border-color:#245693;background:#f4f9ff}
+.km-directory,.km-guide{margin:28px auto;padding:22px;background:#f5f8fe;border:1px solid #d8e5f3;border-radius:20px;color:#193354;scroll-margin-top:102px}
+.km-guide{max-width:1040px;width:92%;font-size:16px;line-height:1.65}
+.km-directory h2,.km-guide h2{font-size:23px;line-height:1.3;margin:0 0 14px}
+.km-directory summary{font-size:16px;font-weight:700;cursor:pointer;padding:15px 0;border-top:1px solid #d5e1ef}
+.km-directory>a,.km-resources{display:inline-block;margin:12px 0;font-size:16px}
+.km-sample .km-check{padding:0;margin:22px 0;list-style:none}
+.km-sample .km-check li{list-style:none;background:#f0f6ff;border-radius:14px;padding:18px;color:#143965;font-weight:650}
+.km-next{padding:15px;border-left:3px solid #ce461e;background:#f2f7ff}
+.kmbrief:has(.km-inputs),.kmcase:has(#km-title-check){margin-bottom:28px}
+.kmpage :is(#km-utm,#km-tools46,.kmcase) :is(input,select,output){display:block;width:100%;min-width:0;padding:12px;border-radius:12px;background:#fff;color:#102443;font:inherit;border:1px solid #8198af;margin:8px 0 16px}
+.kmpage :is(#km-utm,#km-tools46,.kmcase) output{background:#132e54;color:#fff;overflow-wrap:anywhere}
+#km-tools46 button{color:white;background:#b73e19;padding:13px 20px;border-radius:24px;border:none;font-weight:700;cursor:pointer}
+#ban-giao{scroll-margin-top:110px}
+@media(max-width:700px){
+ .km-quick,.km-directory details>div{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .km-check,.km-inputs{grid-template-columns:1fr}
+ .km-directory{padding:16px}
+ .hero .hero-stats,.services-hero .services-summary{display:none!important}
+ .hero .hero-media{max-height:215px!important;overflow:hidden}
+ .hero .hero-media>img{max-height:215px!important;object-fit:cover}
+ .services-page .services-hero{padding-block:30px!important}
+ .services-hero-grid{display:block!important}
+ .services-hero-actions{gap:8px!important}
+ .floating-contact.km-collapsible.km-reading-mode:not(:focus-within){opacity:.32;transform:scale(.78);transform-origin:bottom right}
+ .km-inputs{gap:0}
+}
+@media(max-width:700px){
+ main>section:is(.about-section,.services-section,.social-solutions,.difference-section,.process-section,.projects-section,.platform-ecosystem,.home-news-section,.faq-section,.contact-section){padding-block:32px!important}
+ .services-page .service-card,.services-section .service-card{padding:18px!important;min-height:0!important}
+ .services-section .section-heading,.about-section .section-heading{margin-bottom:18px!important}
+}
