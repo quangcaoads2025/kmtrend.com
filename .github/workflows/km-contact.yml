@@ -1,0 +1,29 @@
+name: Prepare KMTrend contact stability
+on:
+  push:
+    branches: [km-prepare-contact57]
+    paths: [.github/workflows/site.patch.gz]
+permissions:
+  contents: write
+jobs:
+  prepare:
+    if: github.repository == 'quangcaoads2025/kmtrend.com' && github.actor == 'quangcaoads2025' && github.ref == 'refs/heads/km-prepare-contact57'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+      - name: Verify source and publish only reviewed site files to a new branch
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD^^{tree})" = "8f8b156f169c1ee8809a3ac8839d3c061b0f07d0"
+          echo "201f5a5cf669b64f4980e8599db9cba9acfd6c7f63bf6e6cf42104cf36cc216f  .github/workflows/site.patch.gz" | sha256sum -c -
+          gzip -dc .github/workflows/site.patch.gz > "$RUNNER_TEMP/site.patch"
+          git switch -c km-contact-contact57 HEAD^
+          git apply --index --whitespace=nowarn "$RUNNER_TEMP/site.patch"
+          test "$(git write-tree)" = "f11b8593e21335a785bd68357178feb2b9c65258"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Ổn định nút liên hệ khi cuộn và thu gọn trên màn hình hẹp"
+          git push origin HEAD:refs/heads/km-contact-contact57
