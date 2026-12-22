@@ -758,7 +758,7 @@ svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-l
 @media(max-width:600px){
 
 .social-solutions{padding:48px 0!important}.social-tabs{grid-template-columns:repeat(2,1fr)!important;gap:8px!important}.social-tab{min-height:48px;font-size:13px;padding:7px;gap:6px}.social-panel{padding:18px;min-height:0}.social-panel-head{gap:12px!important}.platform-icon{width:55px!important;height:55px!important}.social-panel-head :is(h2,h3){font-size:clamp(16px,4.9vw,20px)!important}.social-panel-head p{font-size:14px!important}.social-service-grid,.other-platforms{grid-template-columns:1fr!important;gap:9px!important}.social-service-grid span,.other-platforms span{min-height:44px;font-size:14px}
-.process-section{padding:75px 0!important}.process-grid{grid-template-columns:1fr!important}.process-card{min-height:0!important;padding:22px 20px 22px 83px!important}.process-card>b{position:absolute!important;left:18px!important;top:22px!important;width:45px!important;height:45px!important;margin:0!important;box-shadow:0 0 0 5px #111a2d!important}
+.process-section{padding:75px 0!important}.process-grid{grid-template-columns:1fr!important}.process-card{min-height:0!important;padding:22px 20px 22px 83px!important}.process-card>b{position:absolute!important;left:18px!important;top:22px!important;width:45px!important;height:45px!important;margin:0!important;box-shadow:none!important}
 .faq-section{padding:70px 0}.faq-intro h2{font-size:32px}.service-card{min-height:200px!important}
 }
 
