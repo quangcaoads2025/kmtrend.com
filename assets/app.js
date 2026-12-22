@@ -24,7 +24,190 @@ if (menuButton && mainNav) {
 
 // Map service URLs to the existing form contract. Only named services enter analytics.
 const kmServices = {"facebook":["Facebook Ads",0],"google":["Google Ads",0],"tiktok":["TikTok Ads",0],"zalo":["Zalo Ads",0],"insta":["Quảng cáo Instagram",0],"youtube":["Quảng cáo YouTube",0],"web":["Thiết kế website",1],"landing":["Thiết kế Landing Page",1],"care":["Bảo trì website",1],"speed":["Tối ưu tốc độ website",1],"hosting":["Tư vấn hosting và VPS",1],"mail":["Email theo tên miền doanh nghiệp",1],"page":["Chăm sóc Fanpage",2],"oa":["Zalo OA",2],"fbhelp":["Hỗ trợ khôi phục Facebook",2],"pagehelp":["Hỗ trợ lấy lại quyền quản trị Fanpage",2],"verify":["Tư vấn xác minh và tick xanh",2],"channel":["Xây dựng kênh TikTok",2],"social":["Quản trị mạng xã hội",2],"ai":["AI và tự động hóa doanh nghiệp",3],"ga4":["Cài đặt GA4 và GTM",4],"seo":["SEO website",5],"maps":["Tạo Google Maps doanh nghiệp",5],"local":["SEO Google Maps",5],"shopee":["Vận hành gian hàng Shopee",5],"shop":["Vận hành TikTok Shop",5]};
-const kmPaths = ["/chinh-sach/","/","/gioi-thieu/","/dich-vu/","/mang-xa-hoi/","/quy-trinh/","/du-an/","/lien-he/","/bai-viet/","/chinh-sach-bao-mat/","/bai-viet/facebook-bi-vo-hieu-hoa/","/bai-viet/tu-khoa-phu-dinh-cach-loc-truy-van-lang-phi-ngan-sach/","/bai-viet/toi-uu-trang-dich-google-ads-de-cai-thien-ty-le-chuyen-doi/","/bai-viet/thiet-lap-theo-doi-chuyen-doi-google-ads-dung-ngay-tu-dau/","/bai-viet/retargeting-facebook-ads-thiet-ke-thong-diep-theo-muc-do-quan-tam/","/bai-viet/quy-trinh-kiem-tra-pixel-va-su-kien-chuyen-doi-truoc-khi-chay-quang-cao/","/bai-viet/khi-nao-nen-dung-tep-rong-va-khi-nao-can-tep-khach-hang-tuy-chinh/","/bai-viet/huong-dan-doc-cpm-ctr-cpc-va-cpa-de-tim-dung-diem-nghen/","/bai-viet/huong-dan-viet-mau-quang-cao-tim-kiem-ro-loi-ich-va-dung-nhu-cau/","/bai-viet/google-performance-max-chuan-bi-du-lieu-va-tai-san-truoc-khi-chay/","/bai-viet/cau-truc-nhom-quang-cao-tim-kiem-giup-tang-do-lien-quan/","/bai-viet/cau-truc-chien-dich-meta-ads-gon-nhe-giup-han-che-phan-manh-du-lieu/","/bai-viet/cach-doc-search-terms-de-tim-co-hoi-tang-don-hang/","/bai-viet/cach-xay-bo-noi-dung-quang-cao-facebook-theo-5-goc-tiep-can/","/bai-viet/cach-phan-bo-ngan-sach-thu-nghiem-quang-cao-facebook-cho-doanh-nghiep-nho/","/bai-viet/cach-nghien-cuu-tu-khoa-google-ads-theo-y-dinh-mua-hang/","/bai-viet/cach-giam-tan-suat-quang-cao-cao-ma-khong-lam-mat-hieu-qua/","/bai-viet/cach-dung-gia-tri-chuyen-doi-de-toi-uu-theo-doanh-thu-thay-vi-so-luong/","/bai-viet/cach-chon-dung-muc-tieu-chien-dich-facebook-ads-theo-hanh-trinh-khach-hang/","/bai-viet/checklist-toi-uu-trang-dich-truoc-khi-tang-ngan-sach-meta-ads/","/bai-viet/checklist-kiem-tra-chien-dich-google-ads-moi-tuan/","/bai-viet/xay-kich-ban-nhan-tin-cham-soc-khach-hang-tu-zalo-oa/","/bai-viet/tiktok-first-la-gi-va-cach-lam-noi-dung-tu-nhien-hon/","/bai-viet/tiktok-creative-center-cach-tim-cam-hung-ma-khong-sao-chep-thuong-hieu/","/bai-viet/thiet-ke-video-doc-9-16-ro-thong-diep-tren-man-hinh-nho/","/bai-viet/thiet-ke-hinh-anh-zalo-ads-de-doc-tren-thiet-bi-di-dong/","/bai-viet/quang-cao-bai-viet-zalo-oa-cach-xay-noi-dung-keo-luot-doc-chat-luong/","/bai-viet/quy-trinh-thu-nghiem-hook-trong-3-giay-dau-video/","/bai-viet/khi-nao-nen-lam-moi-mau-quang-cao-tiktok/","/bai-viet/huong-dan-viet-noi-dung-zalo-ads-ro-rang-va-de-duoc-duyet/","/bai-viet/cong-thuc-video-tiktok-ads-3-phan-thu-hut-chung-minh-keu-goi/","/bai-viet/cach-doc-chi-so-giu-chan-de-cai-thien-video-quang-cao/","/bai-viet/cach-dat-kpi-va-theo-doi-ctr-cho-chien-dich-zalo-ads/","/bai-viet/cach-do-hieu-qua-zalo-ads-ngoai-so-luot-nhap/","/bai-viet/cach-xay-kho-y-tuong-video-ngan-cho-doanh-nghiep-dia-phuong/","/bai-viet/cach-phoi-hop-zalo-oa-va-quang-cao-de-cham-soc-khach-hang/","/bai-viet/cach-phan-vung-dia-ly-khi-quang-cao-cho-doanh-nghiep-dia-phuong/","/bai-viet/cach-ket-hop-noi-dung-nguoi-that-va-quang-cao-chuyen-doi/","/bai-viet/cach-chon-hinh-thuc-zalo-ads-phu-hop-muc-tieu-kinh-doanh/","/bai-viet/checklist-quay-video-tiktok-bang-dien-thoai-cho-doanh-nghiep-nho/","/bai-viet/checklist-chinh-sach-noi-dung-truoc-khi-gui-duyet-zalo-ads/","/bai-viet/toi-uu-anh-webp-va-kich-thuoc-hien-thi-de-cai-thien-toc-do/","/bai-viet/storytelling-thuong-hieu-ke-chuyen-co-muc-tieu-kinh-doanh/","/bai-viet/schema-article-la-gi-va-cach-trien-khai-json-ld-cho-bai-viet/","/bai-viet/seo-la-gi-lo-trinh-toi-uu-website-tu-nen-tang-den-noi-dung/","/bai-viet/quy-trinh-bien-tap-noi-dung-giup-han-che-loi-va-trung-y/","/bai-viet/lich-noi-dung-30-ngay-cho-doanh-nghiep-nho/","/bai-viet/khung-aida-ung-dung-dung-trong-bai-ban-hang-va-trang-dich-vu/","/bai-viet/internal-link-cach-lien-ket-bai-viet-de-tang-suc-manh-chu-de/","/bai-viet/cau-truc-heading-h1-h2-h3-giup-bai-viet-de-doc-va-de-hieu/","/bai-viet/cach-xay-cum-chu-de-noi-dung-cho-website-dich-vu/","/bai-viet/cach-xay-chan-dung-nguoi-doc-truoc-khi-viet-noi-dung/","/bai-viet/cach-viet-tieu-de-co-loi-ich-ma-khong-giat-gan/","/bai-viet/cach-viet-title-va-meta-description-hap-dan-nhung-khong-nhoi-tu-khoa/","/bai-viet/cach-viet-cta-tu-nhien-va-dung-giai-doan-khach-hang/","/bai-viet/cach-dung-cau-hoi-thuong-gap-de-tao-noi-dung-huu-ich/","/bai-viet/cach-cap-nhat-bai-cu-de-duy-tri-thu-hang-tim-kiem/","/bai-viet/cach-bien-mot-chu-de-thanh-10-dinh-dang-noi-dung-khac-nhau/","/bai-viet/core-web-vitals-cac-chi-so-quan-trong-can-theo-doi/","/bai-viet/checklist-danh-gia-chat-luong-bai-viet-truoc-khi-dang/","/bai-viet/checklist-seo-on-page-truoc-khi-xuat-ban-bai-viet/","/bai-viet/xay-chuong-trinh-khuyen-mai-ma-khong-lam-giam-gia-tri-thuong-hieu/","/bai-viet/utm-la-gi-cach-dat-ten-utm-nhat-quan-cho-moi-chien-dich/","/bai-viet/quan-ly-ton-kho-va-noi-dung-de-han-che-huy-don/","/bai-viet/phan-tich-pheu-xem-san-pham-them-gio-va-thanh-toan/","/bai-viet/phan-biet-luot-nhap-phien-truy-cap-khach-hang-tiem-nang-va-don-hang/","/bai-viet/ga4-nhung-bao-cao-co-ban-doanh-nghiep-nen-theo-doi/","/bai-viet/du-lieu-ben-thu-nhat-cach-thu-thap-minh-bach-va-huu-ich/","/bai-viet/cach-dat-muc-tieu-do-luong-truoc-khi-chay-chien-dich/","/bai-viet/cach-do-loi-nhuan-that-sau-phi-san-va-chi-phi-quang-cao/","/bai-viet/cach-xay-dashboard-marketing-tap-trung-vao-chi-so-kinh-doanh/","/bai-viet/cach-viet-mo-ta-san-pham-ro-thong-tin-va-de-ra-quyet-dinh/","/bai-viet/cach-toi-uu-tieu-de-san-pham-tren-san-thuong-mai-dien-tu/","/bai-viet/cach-tinh-cac-roas-va-loi-nhuan-dong-gop/","/bai-viet/cach-phoi-hop-quang-cao-san-voi-noi-dung-mang-xa-hoi/","/bai-viet/cach-kiem-tra-du-lieu-chuyen-doi-bi-thieu-hoac-trung/","/bai-viet/cach-cham-soc-danh-gia-khach-hang-sau-mua/","/bai-viet/checklist-doi-soat-so-lieu-quang-cao-moi-thang/","/bai-viet/checklist-van-hanh-gian-hang-trong-ngay-chien-dich-lon/","/bai-viet/bo-anh-san-pham-can-co-de-tang-do-tin-cay-khi-mua-online/","/bai-viet/attribution-la-gi-va-vi-sao-cac-nen-tang-bao-cao-khac-nhau/","/bai-viet/xay-de-xuat-gia-tri-khac-biet-cho-doanh-nghiep-dich-vu/","/bai-viet/tu-dong-hoa-tiep-nhan-khach-hang-tiem-nang-tu-website/","/bai-viet/tu-dong-hoa-bao-cao-quang-cao-bat-dau-tu-dau/","/bai-viet/rui-ro-khi-dung-ai-tao-noi-dung-hang-loat-va-cach-kiem-soat/","/bai-viet/quy-trinh-kiem-duyet-noi-dung-ai-truoc-khi-xuat-ban/","/bai-viet/pheu-marketing-da-kenh-vai-tro-cua-tung-diem-cham/","/bai-viet/phan-khuc-khach-hang-cach-chon-nhom-uu-tien-de-trien-khai/","/bai-viet/lap-ke-hoach-thu-nghiem-marketing-theo-gia-thuyet/","/bai-viet/khi-nao-doanh-nghiep-nen-thue-ngoai-hoat-dong-marketing/","/bai-viet/cach-dat-muc-tieu-marketing-gan-voi-muc-tieu-doanh-thu/","/bai-viet/cach-danh-gia-mot-chien-dich-ngoai-cac-chi-so-be-noi/","/bai-viet/cach-xay-thu-vien-prompt-marketing-cho-doi-ngu/","/bai-viet/cach-phoi-hop-doi-ban-hang-va-marketing-de-tang-ty-le-chot/","/bai-viet/cach-lap-ke-hoach-ngan-sach-marketing-theo-quy/","/bai-viet/cach-ket-hop-chatbot-va-nhan-vien-tu-van-hop-ly/","/bai-viet/cach-dung-ai-ho-tro-nghien-cuu-noi-dung-ma-van-giu-chat-rieng/","/bai-viet/cach-chuan-hoa-du-lieu-de-ai-ho-tro-tot-hon/","/bai-viet/checklist-bao-mat-khi-ket-noi-cong-cu-tu-dong-hoa/","/bai-viet/bo-checklist-trien-khai-chien-dich-marketing-tich-hop/","/bai-viet/ai-ho-tro-phan-loai-phan-hoi-khach-hang-nhu-the-nao/","/bai-viet/tai-khoan-facebook-bi-khoa/","/bai-viet/dich-vu-tao-vi-tri-google-maps-va-zalo/","/dich-vu/quang-cao-zalo/","/dich-vu/quang-cao-facebook/","/dich-vu/quang-cao-google/","/dich-vu/zalo-oa/","/dich-vu/quang-cao-tiktok/","/dich-vu/thiet-ke-website/","/dich-vu/seo-website/","/dich-vu/cham-soc-fanpage/","/bai-viet/thue-chay-quang-cao-facebook/","/bai-viet/phi-quan-ly-facebook-ads/","/bai-viet/quang-cao-facebook-khong-ra-don/","/bai-viet/chi-phi-tin-nhan-facebook/","/bai-viet/mau-tra-loi-khach-hoi-gia-facebook/","/bai-viet/facebook-ads-cho-cua-hang/","/bai-viet/quang-cao-facebook-don-ao/","/bai-viet/quang-cao-facebook-dat-lich/","/bai-viet/tang-ngan-sach-facebook-ads/","/bai-viet/facebook-ads-san-pham-dat-truoc/","/bai-viet/thue-chay-google-ads/","/bai-viet/chi-phi-chay-google-ads/","/bai-viet/gia-nhap-google-ads/","/bai-viet/google-ads-nhieu-cuoc-goi-sai/","/bai-viet/google-ads-tu-khoa-thuong-hieu/","/bai-viet/lich-chay-google-ads-theo-gio/","/bai-viet/google-ads-b2b-khach-doanh-nghiep/","/bai-viet/google-ads-dich-vu-nhieu-khu-vuc/","/bai-viet/google-ads-khong-thay-quang-cao/","/bai-viet/doi-soat-hoa-don-google-ads/","/bai-viet/facebook-bi-doi-email/","/bai-viet/mat-sim-khong-nhan-ma-facebook/","/bai-viet/facebook-khong-tim-thay-tai-khoan/","/bai-viet/mat-quyen-quan-tri-fanpage/","/bai-viet/tin-nhan-doa-khoa-fanpage/","/bai-viet/anh-quang-cao-zalo-bi-cat-chu/","/bai-viet/bao-gia-zalo-oa-cho-cua-hang/","/bai-viet/tiktok-ads-video-co-view-khong-co-don/","/bai-viet/website-dich-vu-it-khach-lien-he/","/bai-viet/lich-cham-soc-fanpage-theo-ca/","/dich-vu/tao-google-maps/","/dich-vu/seo-google-maps/","/dich-vu/ho-tro-khoi-phuc-facebook/","/dich-vu/lay-lai-quyen-quan-tri-fanpage/","/dich-vu/tu-van-xac-minh-thuong-hieu/","/dich-vu/van-hanh-shopee/","/dich-vu/van-hanh-tiktok-shop/","/dich-vu/quang-cao-instagram/","/dich-vu/quang-cao-youtube/","/dich-vu/xay-dung-kenh-tiktok/","/dich-vu/quan-tri-mang-xa-hoi/","/dich-vu/thiet-ke-landing-page/","/dich-vu/cai-dat-ga4-gtm/","/dich-vu/tu-dong-hoa-doanh-nghiep/","/dich-vu/hosting-vps/","/dich-vu/bao-tri-website/","/dich-vu/toi-uu-toc-do-website/","/dich-vu/email-doanh-nghiep/","/cong-cu/","/ban-bien-tap/","/huong-dan-nhan-bao-gia/","/cau-hoi-thuong-gap/","/tai-lieu/"];
+const kmPaths = new Set([
+  "/chinh-sach/",
+  "/",
+  "/gioi-thieu/",
+  "/dich-vu/",
+  "/mang-xa-hoi/",
+  "/quy-trinh/",
+  "/du-an/",
+  "/lien-he/",
+  "/bai-viet/",
+  "/chinh-sach-bao-mat/",
+  ...[
+    "facebook-bi-vo-hieu-hoa/",
+    "tu-khoa-phu-dinh-cach-loc-truy-van-lang-phi-ngan-sach/",
+    "toi-uu-trang-dich-google-ads-de-cai-thien-ty-le-chuyen-doi/",
+    "thiet-lap-theo-doi-chuyen-doi-google-ads-dung-ngay-tu-dau/",
+    "retargeting-facebook-ads-thiet-ke-thong-diep-theo-muc-do-quan-tam/",
+    "quy-trinh-kiem-tra-pixel-va-su-kien-chuyen-doi-truoc-khi-chay-quang-cao/",
+    "khi-nao-nen-dung-tep-rong-va-khi-nao-can-tep-khach-hang-tuy-chinh/",
+    "huong-dan-doc-cpm-ctr-cpc-va-cpa-de-tim-dung-diem-nghen/",
+    "huong-dan-viet-mau-quang-cao-tim-kiem-ro-loi-ich-va-dung-nhu-cau/",
+    "google-performance-max-chuan-bi-du-lieu-va-tai-san-truoc-khi-chay/",
+    "cau-truc-nhom-quang-cao-tim-kiem-giup-tang-do-lien-quan/",
+    "cau-truc-chien-dich-meta-ads-gon-nhe-giup-han-che-phan-manh-du-lieu/",
+    "cach-doc-search-terms-de-tim-co-hoi-tang-don-hang/",
+    "cach-xay-bo-noi-dung-quang-cao-facebook-theo-5-goc-tiep-can/",
+    "cach-phan-bo-ngan-sach-thu-nghiem-quang-cao-facebook-cho-doanh-nghiep-nho/",
+    "cach-nghien-cuu-tu-khoa-google-ads-theo-y-dinh-mua-hang/",
+    "cach-giam-tan-suat-quang-cao-cao-ma-khong-lam-mat-hieu-qua/",
+    "cach-dung-gia-tri-chuyen-doi-de-toi-uu-theo-doanh-thu-thay-vi-so-luong/",
+    "cach-chon-dung-muc-tieu-chien-dich-facebook-ads-theo-hanh-trinh-khach-hang/",
+    "checklist-toi-uu-trang-dich-truoc-khi-tang-ngan-sach-meta-ads/",
+    "checklist-kiem-tra-chien-dich-google-ads-moi-tuan/",
+    "xay-kich-ban-nhan-tin-cham-soc-khach-hang-tu-zalo-oa/",
+    "tiktok-first-la-gi-va-cach-lam-noi-dung-tu-nhien-hon/",
+    "tiktok-creative-center-cach-tim-cam-hung-ma-khong-sao-chep-thuong-hieu/",
+    "thiet-ke-video-doc-9-16-ro-thong-diep-tren-man-hinh-nho/",
+    "thiet-ke-hinh-anh-zalo-ads-de-doc-tren-thiet-bi-di-dong/",
+    "quang-cao-bai-viet-zalo-oa-cach-xay-noi-dung-keo-luot-doc-chat-luong/",
+    "quy-trinh-thu-nghiem-hook-trong-3-giay-dau-video/",
+    "khi-nao-nen-lam-moi-mau-quang-cao-tiktok/",
+    "huong-dan-viet-noi-dung-zalo-ads-ro-rang-va-de-duoc-duyet/",
+    "cong-thuc-video-tiktok-ads-3-phan-thu-hut-chung-minh-keu-goi/",
+    "cach-doc-chi-so-giu-chan-de-cai-thien-video-quang-cao/",
+    "cach-dat-kpi-va-theo-doi-ctr-cho-chien-dich-zalo-ads/",
+    "cach-do-hieu-qua-zalo-ads-ngoai-so-luot-nhap/",
+    "cach-xay-kho-y-tuong-video-ngan-cho-doanh-nghiep-dia-phuong/",
+    "cach-phoi-hop-zalo-oa-va-quang-cao-de-cham-soc-khach-hang/",
+    "cach-phan-vung-dia-ly-khi-quang-cao-cho-doanh-nghiep-dia-phuong/",
+    "cach-ket-hop-noi-dung-nguoi-that-va-quang-cao-chuyen-doi/",
+    "cach-chon-hinh-thuc-zalo-ads-phu-hop-muc-tieu-kinh-doanh/",
+    "checklist-quay-video-tiktok-bang-dien-thoai-cho-doanh-nghiep-nho/",
+    "checklist-chinh-sach-noi-dung-truoc-khi-gui-duyet-zalo-ads/",
+    "toi-uu-anh-webp-va-kich-thuoc-hien-thi-de-cai-thien-toc-do/",
+    "storytelling-thuong-hieu-ke-chuyen-co-muc-tieu-kinh-doanh/",
+    "schema-article-la-gi-va-cach-trien-khai-json-ld-cho-bai-viet/",
+    "seo-la-gi-lo-trinh-toi-uu-website-tu-nen-tang-den-noi-dung/",
+    "quy-trinh-bien-tap-noi-dung-giup-han-che-loi-va-trung-y/",
+    "lich-noi-dung-30-ngay-cho-doanh-nghiep-nho/",
+    "khung-aida-ung-dung-dung-trong-bai-ban-hang-va-trang-dich-vu/",
+    "internal-link-cach-lien-ket-bai-viet-de-tang-suc-manh-chu-de/",
+    "cau-truc-heading-h1-h2-h3-giup-bai-viet-de-doc-va-de-hieu/",
+    "cach-xay-cum-chu-de-noi-dung-cho-website-dich-vu/",
+    "cach-xay-chan-dung-nguoi-doc-truoc-khi-viet-noi-dung/",
+    "cach-viet-tieu-de-co-loi-ich-ma-khong-giat-gan/",
+    "cach-viet-title-va-meta-description-hap-dan-nhung-khong-nhoi-tu-khoa/",
+    "cach-viet-cta-tu-nhien-va-dung-giai-doan-khach-hang/",
+    "cach-dung-cau-hoi-thuong-gap-de-tao-noi-dung-huu-ich/",
+    "cach-cap-nhat-bai-cu-de-duy-tri-thu-hang-tim-kiem/",
+    "cach-bien-mot-chu-de-thanh-10-dinh-dang-noi-dung-khac-nhau/",
+    "core-web-vitals-cac-chi-so-quan-trong-can-theo-doi/",
+    "checklist-danh-gia-chat-luong-bai-viet-truoc-khi-dang/",
+    "checklist-seo-on-page-truoc-khi-xuat-ban-bai-viet/",
+    "xay-chuong-trinh-khuyen-mai-ma-khong-lam-giam-gia-tri-thuong-hieu/",
+    "utm-la-gi-cach-dat-ten-utm-nhat-quan-cho-moi-chien-dich/",
+    "quan-ly-ton-kho-va-noi-dung-de-han-che-huy-don/",
+    "phan-tich-pheu-xem-san-pham-them-gio-va-thanh-toan/",
+    "phan-biet-luot-nhap-phien-truy-cap-khach-hang-tiem-nang-va-don-hang/",
+    "ga4-nhung-bao-cao-co-ban-doanh-nghiep-nen-theo-doi/",
+    "du-lieu-ben-thu-nhat-cach-thu-thap-minh-bach-va-huu-ich/",
+    "cach-dat-muc-tieu-do-luong-truoc-khi-chay-chien-dich/",
+    "cach-do-loi-nhuan-that-sau-phi-san-va-chi-phi-quang-cao/",
+    "cach-xay-dashboard-marketing-tap-trung-vao-chi-so-kinh-doanh/",
+    "cach-viet-mo-ta-san-pham-ro-thong-tin-va-de-ra-quyet-dinh/",
+    "cach-toi-uu-tieu-de-san-pham-tren-san-thuong-mai-dien-tu/",
+    "cach-tinh-cac-roas-va-loi-nhuan-dong-gop/",
+    "cach-phoi-hop-quang-cao-san-voi-noi-dung-mang-xa-hoi/",
+    "cach-kiem-tra-du-lieu-chuyen-doi-bi-thieu-hoac-trung/",
+    "cach-cham-soc-danh-gia-khach-hang-sau-mua/",
+    "checklist-doi-soat-so-lieu-quang-cao-moi-thang/",
+    "checklist-van-hanh-gian-hang-trong-ngay-chien-dich-lon/",
+    "bo-anh-san-pham-can-co-de-tang-do-tin-cay-khi-mua-online/",
+    "attribution-la-gi-va-vi-sao-cac-nen-tang-bao-cao-khac-nhau/",
+    "xay-de-xuat-gia-tri-khac-biet-cho-doanh-nghiep-dich-vu/",
+    "tu-dong-hoa-tiep-nhan-khach-hang-tiem-nang-tu-website/",
+    "tu-dong-hoa-bao-cao-quang-cao-bat-dau-tu-dau/",
+    "rui-ro-khi-dung-ai-tao-noi-dung-hang-loat-va-cach-kiem-soat/",
+    "quy-trinh-kiem-duyet-noi-dung-ai-truoc-khi-xuat-ban/",
+    "pheu-marketing-da-kenh-vai-tro-cua-tung-diem-cham/",
+    "phan-khuc-khach-hang-cach-chon-nhom-uu-tien-de-trien-khai/",
+    "lap-ke-hoach-thu-nghiem-marketing-theo-gia-thuyet/",
+    "khi-nao-doanh-nghiep-nen-thue-ngoai-hoat-dong-marketing/",
+    "cach-dat-muc-tieu-marketing-gan-voi-muc-tieu-doanh-thu/",
+    "cach-danh-gia-mot-chien-dich-ngoai-cac-chi-so-be-noi/",
+    "cach-xay-thu-vien-prompt-marketing-cho-doi-ngu/",
+    "cach-phoi-hop-doi-ban-hang-va-marketing-de-tang-ty-le-chot/",
+    "cach-lap-ke-hoach-ngan-sach-marketing-theo-quy/",
+    "cach-ket-hop-chatbot-va-nhan-vien-tu-van-hop-ly/",
+    "cach-dung-ai-ho-tro-nghien-cuu-noi-dung-ma-van-giu-chat-rieng/",
+    "cach-chuan-hoa-du-lieu-de-ai-ho-tro-tot-hon/",
+    "checklist-bao-mat-khi-ket-noi-cong-cu-tu-dong-hoa/",
+    "bo-checklist-trien-khai-chien-dich-marketing-tich-hop/",
+    "ai-ho-tro-phan-loai-phan-hoi-khach-hang-nhu-the-nao/",
+    "tai-khoan-facebook-bi-khoa/",
+    "dich-vu-tao-vi-tri-google-maps-va-zalo/",
+  ].map(slug => '/bai-viet/' + slug),
+  ...[
+    "quang-cao-zalo/",
+    "quang-cao-facebook/",
+    "quang-cao-google/",
+    "zalo-oa/",
+    "quang-cao-tiktok/",
+    "thiet-ke-website/",
+    "seo-website/",
+    "cham-soc-fanpage/",
+  ].map(slug => '/dich-vu/' + slug),
+  ...[
+    "thue-chay-quang-cao-facebook/",
+    "phi-quan-ly-facebook-ads/",
+    "quang-cao-facebook-khong-ra-don/",
+    "chi-phi-tin-nhan-facebook/",
+    "mau-tra-loi-khach-hoi-gia-facebook/",
+    "facebook-ads-cho-cua-hang/",
+    "quang-cao-facebook-don-ao/",
+    "quang-cao-facebook-dat-lich/",
+    "tang-ngan-sach-facebook-ads/",
+    "facebook-ads-san-pham-dat-truoc/",
+    "thue-chay-google-ads/",
+    "chi-phi-chay-google-ads/",
+    "gia-nhap-google-ads/",
+    "google-ads-nhieu-cuoc-goi-sai/",
+    "google-ads-tu-khoa-thuong-hieu/",
+    "lich-chay-google-ads-theo-gio/",
+    "google-ads-b2b-khach-doanh-nghiep/",
+    "google-ads-dich-vu-nhieu-khu-vuc/",
+    "google-ads-khong-thay-quang-cao/",
+    "doi-soat-hoa-don-google-ads/",
+    "facebook-bi-doi-email/",
+    "mat-sim-khong-nhan-ma-facebook/",
+    "facebook-khong-tim-thay-tai-khoan/",
+    "mat-quyen-quan-tri-fanpage/",
+    "tin-nhan-doa-khoa-fanpage/",
+    "anh-quang-cao-zalo-bi-cat-chu/",
+    "bao-gia-zalo-oa-cho-cua-hang/",
+    "tiktok-ads-video-co-view-khong-co-don/",
+    "website-dich-vu-it-khach-lien-he/",
+    "lich-cham-soc-fanpage-theo-ca/",
+  ].map(slug => '/bai-viet/' + slug),
+  ...[
+    "tao-google-maps/",
+    "seo-google-maps/",
+    "ho-tro-khoi-phuc-facebook/",
+    "lay-lai-quyen-quan-tri-fanpage/",
+    "tu-van-xac-minh-thuong-hieu/",
+    "van-hanh-shopee/",
+    "van-hanh-tiktok-shop/",
+    "quang-cao-instagram/",
+    "quang-cao-youtube/",
+    "xay-dung-kenh-tiktok/",
+    "quan-tri-mang-xa-hoi/",
+    "thiet-ke-landing-page/",
+    "cai-dat-ga4-gtm/",
+    "tu-dong-hoa-doanh-nghiep/",
+    "hosting-vps/",
+    "bao-tri-website/",
+    "toi-uu-toc-do-website/",
+    "email-doanh-nghiep/",
+  ].map(slug => '/dich-vu/' + slug),
+  "/cong-cu/",
+  "/ban-bien-tap/",
+  "/huong-dan-nhan-bao-gia/",
+  "/cau-hoi-thuong-gap/",
+  "/tai-lieu/",
+]);
 const kmSlugs = {"zalo":"quang-cao-zalo","facebook":"quang-cao-facebook","google":"quang-cao-google","oa":"zalo-oa","tiktok":"quang-cao-tiktok","web":"thiet-ke-website","seo":"seo-website","page":"cham-soc-fanpage","maps":"tao-google-maps","local":"seo-google-maps","fbhelp":"ho-tro-khoi-phuc-facebook","pagehelp":"lay-lai-quyen-quan-tri-fanpage","verify":"tu-van-xac-minh-thuong-hieu","shopee":"van-hanh-shopee","shop":"van-hanh-tiktok-shop","insta":"quang-cao-instagram","youtube":"quang-cao-youtube","channel":"xay-dung-kenh-tiktok","social":"quan-tri-mang-xa-hoi","landing":"thiet-ke-landing-page","ga4":"cai-dat-ga4-gtm","ai":"tu-dong-hoa-doanh-nghiep","hosting":"hosting-vps","care":"bao-tri-website","speed":"toi-uu-toc-do-website","mail":"email-doanh-nghiep"};
 const kmPath = location.pathname.replace(/index\.html$/, '');
 const kmParams = new URLSearchParams(location.search);
@@ -50,10 +233,10 @@ function kmOrigin() {
   return host && host!==location.hostname?'other':'direct';
 }
 const kmFirst=(()=>{
-  let first={entry:kmPaths.includes(kmPath)?kmPath:'/',channel:kmOrigin()};
+  let first={entry:kmPaths.has(kmPath)?kmPath:'/',channel:kmOrigin()};
   try {
     const old=JSON.parse(sessionStorage.getItem('km.first.v2'));
-    if(old && Date.now()-old.ts<1800000 && old.ts<=Date.now() && kmPaths.includes(old.entry) && kmChannels.includes(old.channel))
+    if(old && Date.now()-old.ts<1800000 && old.ts<=Date.now() && kmPaths.has(old.entry) && kmChannels.includes(old.channel))
       first={entry:old.entry,channel:old.channel};
     sessionStorage.setItem('km.first.v2',JSON.stringify({...first,ts:Date.now()}));
   }catch{}
@@ -261,7 +444,16 @@ const syncFloatingTools = () => {
   backTopButton?.classList.toggle('is-visible', !!backTopButton.closest('#km-contact-options') || window.scrollY > 260);
   register?.classList.toggle('is-visible', !!register.closest('#km-contact-options') || window.scrollY >= 80);
 };
-window.addEventListener('scroll', syncFloatingTools, { passive: true });
+// The mobile contact menu controls visibility until the next breakpoint.
+let floatingFrame = 0, toolsInMenu = false;
+window.addEventListener('scroll', () => {
+  if (floatingFrame || (!backTopButton && !register)) return;
+  if (toolsInMenu) return;
+  floatingFrame = requestAnimationFrame(() => {
+    floatingFrame = 0;
+    syncFloatingTools();
+  });
+}, { passive: true });
 window.addEventListener('pageshow', syncFloatingTools);
 syncFloatingTools();
 
@@ -367,6 +559,7 @@ if (siteSearch) {
       bar.append(...links);
       trigger.remove();menu.remove();bar.after(extras);
     }
+    toolsInMenu = mobile.matches && (!register || extras.contains(register)) && (!backTopButton || extras.contains(backTopButton));
     syncFloatingTools();
   };
   trigger.onclick=()=>toggle(menu.hidden);

@@ -1,17 +1,18 @@
 // The first group stays keyboard accessible. The repeat only fills the loop.
 document.querySelectorAll('[data-auto-strip]').forEach(strip => {
   const group = strip.firstElementChild;
-  const repeat = group.cloneNode(true);
-  repeat.setAttribute('aria-hidden','true');
-  repeat.querySelectorAll('a').forEach(link => link.tabIndex = -1);
+  if (!group) return;
+  let repeat;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let visible = false, active = false, hover = false, frame = 0;
+  let written = -1;
   let last = 0, next = 0, offset = 0, period = 0;
   const tick = time => {
     if (time >= next && period > 0) {
       offset += Math.min(time - last, 50) * 0.026;
       offset %= period;
-      strip.scrollLeft = Math.round(offset);
+      const pixel = Math.round(offset);
+      if (pixel !== written) strip.scrollLeft = written = pixel;
     }
     last = time;
     frame = requestAnimationFrame(tick);
@@ -19,12 +20,18 @@ document.querySelectorAll('[data-auto-strip]').forEach(strip => {
   function update() {
     cancelAnimationFrame(frame);
     if (reduced.matches) {
-      repeat.remove();
+      repeat?.remove();
       return;
     }
+    if (!visible) return;
+    if (!repeat) {
+      repeat = group.cloneNode(true);
+      repeat.setAttribute('aria-hidden','true');
+      repeat.querySelectorAll('a').forEach(link => link.tabIndex = -1);
+    }
     if (!repeat.isConnected) strip.append(repeat);
-    if (!visible || active || hover || document.hidden || strip.querySelector(':focus-visible')) return;
-    offset = strip.scrollLeft;
+    if (active || hover || document.hidden || strip.matches(':focus-visible') || strip.querySelector(':focus-visible')) return;
+    written = offset = strip.scrollLeft;
     last = performance.now();
     frame = requestAnimationFrame(tick);
   }

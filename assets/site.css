@@ -296,9 +296,9 @@ svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-l
   transform:scale(1.08);
 }
 
-/* ============================================================
+/*
    V4 – LOGO QUANGCAOADS, THANH NỀN TẢNG & NÚT LIÊN HỆ NỔI
-   ============================================================ */
+   */
 .site-header{height:70px}
 .header-inner{height:70px}
 .brand{display:flex;align-items:center;}
@@ -586,9 +586,9 @@ svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-l
   .contact-fab,.fab-icon,.contact-fab:before{animation:none!important}
 }
 
-/* ============================================================
+/*
    V5 – LOGO KMTREND.COM + ICON ZALO/MESSENGER MỚI
-   ============================================================ */
+   */
 .brand{
   min-width:176px;
   height:58px;
@@ -762,9 +762,9 @@ svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-l
 .faq-section{padding:70px 0}.faq-intro h2{font-size:32px}.service-card{min-height:200px!important}
 }
 
-/* ============================================================
+/*
    FINAL CLEAN — theo chỉnh sửa trực tiếp từ file demo
-   ============================================================ */
+   */
 
 /* Bỏ icon nhỏ trong từng bước quy trình và cân lại nội dung. */
 
@@ -813,10 +813,10 @@ svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-l
   }
 }
 
-/* ============================================================
+/*
    V8 — PREMIUM HEADER / MENU
    Kiểu trình bày: logo trái, menu bo tròn giữa, hotline phải
-   ============================================================ */
+   */
 
 .premium-site-header{
   height:88px!important;
@@ -1025,9 +1025,9 @@ svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-l
   }
 }
 
-/* ============================================================
+/*
    FIX CONTACT SECTION — tăng cỡ chữ và cân đối toàn bộ khu liên hệ
-   ============================================================ */
+   */
 
 .contact-section{
   padding:88px 0 90px !important;
@@ -1241,9 +1241,9 @@ svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-l
 @media(max-width:900px){.footer-bottom-shell,.footer-bottom-topline{justify-content:center;text-align:center;row-gap:8px}.footer-bottom-divider{display:none}.footer-bottom-shell{flex-direction:column}}
 @media(max-width:520px){.footer-bottom-topline{flex-direction:column}.footer-bottom-shell{padding-right:0}}
 
-/* ============================================================
+/*
    NÚT ĐĂNG KÝ NGAY + LÊN ĐẦU TRANG / GOOGLE FORM
-   ============================================================ */
+   */
 .floating-contact{bottom:86px !important}
 
 .floating-conversion-tools{
@@ -1372,10 +1372,10 @@ svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-l
 @media(max-width:600px){.about-hero{padding:50px 0 46px}.about-hero-grid{gap:28px}.about-overview{padding:19px}.about-overview-grid{grid-template-columns:1fr 1fr}.about-overview-card{min-height:104px;padding:14px}.about-hero-actions a{width:100%}.about-story{padding:56px 0}.about-story-grid{gap:22px}.about-values{padding-bottom:58px}.about-value-grid,.about-method-grid{grid-template-columns:1fr}.about-method{padding:56px 0}}
 
 /* ===== typography-standard.css ===== */
-/* ============================================================
+/*
    KMTrend Typography System V6
    Một hệ cỡ chữ thống nhất cho PC, tablet và mobile.
-   ============================================================ */
+   */
 :root{
   --font-ui:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
   --text:#111b2f;
@@ -1447,10 +1447,10 @@ input,select,textarea{font-family:var(--font-ui);font-size:15px;line-height:1.45
 }
 
 /* ===== blog.css ===== */
-/* ============================================================
+/*
    KMTrend Blog, Article & Legal V6
    Bố cục sạch, thống nhất, responsive; không dùng khối vá nối tiếp.
-   ============================================================ */
+   */
 .blog-skip-link{position:fixed;z-index:9999;top:10px;left:10px;padding:10px 14px;transform:translateY(-160%);border-radius:10px;color:#fff;background:#111827;font-weight:700;text-decoration:none}.blog-skip-link:focus{transform:translateY(0)}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .blog-category{display:inline-flex;align-items:center;width:max-content;padding:6px 10px;border-radius:999px;color:#c93618;background:#fff1ee;font-size:11px;font-weight:700;line-height:1;text-transform:uppercase;letter-spacing:.035em}.blog-category--hero{color:#c93618;background:#fff1ee;border:1px solid #ffd5cb}.button-block{display:flex;width:100%;justify-content:center}
@@ -1555,6 +1555,7 @@ input,select,textarea{font-family:var(--font-ui);font-size:15px;line-height:1.45
 
 @media(prefers-reduced-motion:reduce){.floating-register-cta{transition:none;transform:none}}
 /* Horizontally scrollable groups, with a single unbroken repeat. */
+[data-auto-strip]:focus-visible{outline:2px solid #1b50af;outline-offset:-2px}
 [data-auto-strip]{display:flex;min-width:0;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;scroll-behavior:auto}
 [data-auto-strip]::-webkit-scrollbar{display:none}
 .strip-group{display:flex;flex:none;width:max-content;min-width:100%;align-items:center;justify-content:space-around;gap:12px;padding:4px 6px}
@@ -1734,8 +1735,8 @@ input,select,textarea{font-family:var(--font-ui);font-size:15px;line-height:1.45
  .services-hero-grid{display:block!important}
  .services-hero-actions{gap:8px!important}
  .km-inputs{gap:0}
-}
-@media(max-width:700px){
+
+
  main>section:is(.about-section,.services-section,.social-solutions,.difference-section,.process-section,.projects-section,.platform-ecosystem,.home-news-section,.faq-section,.contact-section){padding-block:32px!important}
  .services-page .service-card,.services-section .service-card{padding:18px!important;min-height:0!important}
  .services-section .section-heading,.about-section .section-heading{margin-bottom:18px!important}
@@ -1748,5 +1749,5 @@ input,select,textarea{font-family:var(--font-ui);font-size:15px;line-height:1.45
 .km-cover48{display:block;border-radius:18px;width:100%;height:auto;box-shadow:0 8px 32px #143b6110}
 .article-body .km48-example{padding:clamp(16px,3vw,30px);background:#f2f7fc;border-left:4px solid #2865a7;border-radius:3px 18px 18px 3px;margin-block:28px}
 .article-body .km48-example>strong{color:#804124;letter-spacing:.06em;font-size:.86em;text-transform:uppercase}
-@media(max-width:700px){.km48-check>div:first-child{order:2}.km48-check{gap:12px}.article-meta{flex-wrap:wrap}.km48 summary{font-size:17px}}
+@media(max-width:700px){.km48-check>div:first-child{order:2}.km48-check{gap:12px}.km48 summary{font-size:17px}}
 @media(prefers-reduced-motion:reduce){html:focus-within,html{scroll-behavior:auto!important}.hero *,.floating-contact *{animation:none!important;transition:none!important}}
