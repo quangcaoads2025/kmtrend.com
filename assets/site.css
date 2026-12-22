@@ -1661,12 +1661,22 @@ input,select,textarea{font-family:var(--font-ui);font-size:15px;line-height:1.45
 .km-all button{color:#526581;font-weight:400;min-height:38px}
 /* Give the uppercase navigation enough room at the narrow desktop breakpoint. */
 @media(min-width:1200px){
- .premium-header-inner{width:min(1360px,calc(100% - 12px))!important;gap:clamp(4px,calc(2vw - 20px),18px)!important}
+ .premium-header-inner{--brand-width:clamp(164px,calc(20vw - 76px),188px);grid-template-columns:var(--brand-width) minmax(0,1fr) auto!important;width:min(1360px,calc(100% - 24px))!important;gap:clamp(12px,calc(6vw - 60px),28px)!important}
+ .premium-header-inner .premium-brand{width:var(--brand-width)}
+ .premium-main-nav.km-enhanced{
+   width:100%!important;justify-content:space-evenly!important;gap:0!important;
+   border:0!important;background:none!important;box-shadow:none!important;padding:0!important;height:100%;
+ }
+ .premium-main-nav.km-enhanced > .nav-link{
+   flex:none;height:100%!important;padding:0 4px!important;
+   font-size:clamp(13px,1.08vw,14px)!important;font-weight:600!important;
+   text-transform:uppercase;border-radius:0!important;background:none!important;transform:none!important;
+ }
+ .premium-main-nav.km-enhanced .nav-link.active:not([aria-expanded=true]){box-shadow:inset 0 -3px #c64b22!important}
 }
-@media(min-width:1200px){
- .premium-main-nav.km-enhanced{border:0!important;background:none!important;box-shadow:none!important;padding:0!important;height:100%;gap:0!important;max-width:none!important;justify-self:center}
- .premium-main-nav.km-enhanced > .nav-link{flex:none;height:100%!important;font-size:clamp(13px,1.07vw,15px)!important;padding:0 clamp(2px,calc(1vw - 10px),5px)!important;text-transform:uppercase;border-radius:0!important;background:none!important;transform:none!important}
- .premium-main-nav.km-enhanced .nav-link.active:not([aria-expanded=true]){box-shadow:none!important}
+@media(min-width:1200px) and (max-width:1359px){
+ .km-tools .km-register svg,.km-tools .km-call i{display:none}
+ .km-tools .km-call,.km-tools .km-register{padding-inline:12px;font-size:13px}
 }
 @media(max-width:1199px){
  .site-header:has(.km-enhanced.open){z-index:1000}
