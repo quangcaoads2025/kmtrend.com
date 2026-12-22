@@ -1,0 +1,29 @@
+name: Prepare KMTrend service form
+on:
+  push:
+    branches: [km-prepare-menu39]
+    paths: [.github/workflows/site.patch.gz]
+permissions:
+  contents: write
+jobs:
+  prepare:
+    if: github.repository == 'quangcaoads2025/kmtrend.com' && github.actor == 'quangcaoads2025' && github.ref == 'refs/heads/km-prepare-menu39'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+      - name: Verify source and publish only reviewed site files to a new branch
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD^^{tree})" = "c4eeee43cef39f68cb2664ca1198a7d75eec9fa3"
+          echo "c24d16e1b6bd96a58f31935226f195709daaeb6e5cb8445b7ceee91dbd5fb2d2  .github/workflows/site.patch.gz" | sha256sum -c -
+          gzip -dc .github/workflows/site.patch.gz > "$RUNNER_TEMP/site.patch"
+          git switch -c km-quotechoice-menu39 HEAD^
+          git apply --index --whitespace=nowarn "$RUNNER_TEMP/site.patch"
+          test "$(git write-tree)" = "853974c41ce194499b9c276743d5cf9c7d59505d"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Giữ nhu cầu khi chuyển đến biểu mẫu tại trang hiện tại"
+          git push origin HEAD:refs/heads/km-quotechoice-menu39
