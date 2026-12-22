@@ -368,10 +368,12 @@ if (menuButton && mainNav) {
         configure(item.panel);
       }
       item.panel.hidden = item !== entry;
+      if (mobile.matches && item !== entry)
+        item.panel.querySelectorAll('details[open]').forEach(group=>group.open=false);
     }
     header.classList.toggle('km-browsing', !!entry);
     if (entry) {
-      mainNav.scrollTop = 0;
+      if (!mobile.matches) mainNav.scrollTop = 0;
       entry.panel.scrollTop = 0;
     }
   }
@@ -389,7 +391,7 @@ if (menuButton && mainNav) {
   }
   function configure(panel) {
       panel.querySelectorAll('details').forEach((group,i) => {
-        group.open = !mobile.matches || i === 0;
+        group.open = !mobile.matches;
         group.querySelector('summary').tabIndex = mobile.matches ? 0 : -1;
       });
   }
@@ -422,6 +424,15 @@ if (menuButton && mainNav) {
       if (!mobile.matches && e.pointerType === 'mouse') show(entry);
     });
     button.onclick = e=>{
+      if (mobile.matches) {
+        show(current === entry ? null : entry);
+        if (current) {
+          const offset = button.getBoundingClientRect().top - mainNav.getBoundingClientRect().top;
+          if (offset + button.offsetHeight + panel.offsetHeight > mainNav.clientHeight)
+            mainNav.scrollTop += offset - 8;
+        }
+        return;
+      }
       if (current === entry && !mobile.matches && (!e.detail || !matchMedia('(hover:hover)').matches)) close();
       else show(entry);
     };
@@ -432,7 +443,23 @@ if (menuButton && mainNav) {
     mainNav.classList.add('km-enhanced');
     layout();
     mobile.addEventListener('change',layout);
-    menuButton.addEventListener('click',()=>show(mainNav.classList.contains('open') ? entries[0] : null));
+    const icons = {
+      'Trang chủ':'M3 10 12 3l9 7v10H15v-7H9v7H3Z',
+      'Giới thiệu':'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v6M12 7v.5',
+      'Dịch vụ':'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+      'Mạng xã hội':'M8 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0M21 5a3 3 0 1 1-6 0 3 3 0 0 1 6 0M21 19a3 3 0 1 1-6 0 3 3 0 0 1 6 0M8 10.5l7-4M8 13.5l7 4',
+      'Quy trình':'M3 6l2 2 4-5M12 6h9M3 13l2 2 4-5M12 13h9M3 20h5M12 20h9',
+      'Dự án':'M3 7h18v14H3zM8 7V3h8v4M3 12q9 4 18 0M12 13v3',
+      'Bài viết':'M5 3h14v18H5zM9 8h6M9 12h6M9 16h4'
+    };
+    mainNav.querySelectorAll(':scope > .nav-link').forEach(row=>{
+      const path=icons[row.textContent.trim()];
+      if(path) row.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>');
+    });
+    menuButton.addEventListener('click',()=>{
+      show(null);
+      mainNav.scrollTop=0;
+    });
     document.addEventListener('click',e=>{
       if (current && !menuButton.contains(e.target) && (!mainNav.contains(e.target) || e.target.closest('a'))) close();
     });
@@ -440,7 +467,7 @@ if (menuButton && mainNav) {
       if (e.key==='Escape' && current) close(true);
     });
     document.addEventListener('focusin',e=>{
-      if (current && !mainNav.contains(e.target) && !menuButton.contains(e.target)) close();
+      if ((current || mainNav.classList.contains('open')) && !mainNav.contains(e.target) && !menuButton.contains(e.target)) close();
     });
     header.addEventListener('pointerleave',e=>{
       if (!mobile.matches && e.pointerType==='mouse' && !current?.panel.contains(document.activeElement))
