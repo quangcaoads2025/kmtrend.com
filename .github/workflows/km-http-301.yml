@@ -1,0 +1,67 @@
+name: KMTrend public HTTP audit
+on:
+  push:
+    branches: [qa/km-public-301-20261222]
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.actor == 'quangcaoads2025'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Check live HTTP redirects and canonical tags
+        run: |
+          python3 - <<'PY'
+          import os,json,datetime,time,concurrent.futures,re,urllib.parse,threading,csv,sys
+          from html.parser import HTMLParser
+          import requests
+          class Parser(HTMLParser):
+           def __init__(self):
+            super().__init__();self.can=self.refresh=''
+           def handle_starttag(self,tag,attrs):
+            d=dict(attrs)
+            if tag=='link' and d.get('rel')=='canonical':self.can+=d.get('href','')
+            if tag=='meta' and d.get('http-equiv','').lower()=='refresh':self.refresh=d.get('content','refresh')
+          ctx=threading.local()
+          def get(pair):
+           u,d=pair
+           if not hasattr(ctx,'s'):ctx.s=requests.Session()
+           assert urllib.parse.urlsplit(u).hostname in ['kmtrend.com','www.kmtrend.com']
+           for i in range(3):
+            ts=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=7))).isoformat(timespec='seconds')
+            try:
+             r=ctx.s.get(u,timeout=15,allow_redirects=False)
+             mime=r.headers.get('Content-Type','');p=Parser()
+             if r.status_code==200 and 'text/html' in mime:p.feed(r.content.decode('utf-8','replace'))
+             loc=urllib.parse.urljoin(u,r.headers['Location']) if 'Location' in r.headers else ''
+             row=[u,d,ts,r.status_code,loc,p.can,p.refresh,r.headers.get('CF-Ray',''),mime,len(r.content)]
+             if r.status_code in [200,301]:break
+            except requests.RequestException:row=[u,d,ts,0,'','','','','Connection error',0]
+            time.sleep(i+1)
+           time.sleep(.38)
+           return row
+          urls=json.load(open('.github/workflows/km-urls.json'))
+          assert len(urls)==2988
+          with concurrent.futures.ThreadPoolExecutor(6)as pool:
+           rows=list(pool.map(get,urls.items()))
+          with open('km-check.jsonl','w')as f:
+           for v in rows:print(json.dumps(v),file=f)
+          bad=[]
+          for u,d,ts,code,loc,can,meta,ray,mime,n in rows:
+           if u==d:ok=code==200 and n>0 and not meta and (can==d.split('?')[0]and 'text/html'in mime if d.split('?')[0].endswith('/') else 'text/html'not in mime)
+           else:ok=code==301 and loc==d
+           if not ok or not ray:bad.append([u,code,loc,can,ray])
+          print('URLs',len(rows),'Invalid',len(bad),'301',sum(x[3]==301 for x in rows),'200',sum(x[3]==200 for x in rows))
+          for v in bad[:10]:print(v)
+          sys.exit(bool(bad))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kmtrend-public-301
+          path: km-check.jsonl
+          retention-days: 5
