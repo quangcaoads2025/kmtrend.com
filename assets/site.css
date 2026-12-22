@@ -1729,8 +1729,12 @@ input,select,textarea{font-family:var(--font-ui);font-size:15px;line-height:1.45
  .km-check,.km-inputs{grid-template-columns:1fr}
  .km-directory{padding:16px}
  .hero .hero-stats,.services-hero .services-summary{display:none!important}
- .hero .hero-media{max-height:215px!important;overflow:hidden}
- .hero .hero-media>img{max-height:215px!important;object-fit:cover}
+ .hero .hero-grid{row-gap:20px}
+ .hero .km-quick{margin-bottom:0;max-width:none}
+ .hero .hero-media{width:100%;max-width:none}
+ .hero .hero-media>img{height:auto;aspect-ratio:16/10}
+ .hero .metric-card{left:12px;bottom:12px}
+ .hero{padding-bottom:24px}
  .services-page .services-hero{padding-block:30px!important}
  .services-hero-grid{display:block!important}
  .services-hero-actions{gap:8px!important}
