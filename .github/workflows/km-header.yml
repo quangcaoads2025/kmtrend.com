@@ -1,0 +1,29 @@
+name: Prepare KMTrend header spacing
+on:
+  push:
+    branches: [km-prepare-header60]
+    paths: [.github/workflows/site.patch.gz]
+permissions:
+  contents: write
+jobs:
+  prepare:
+    if: github.repository == 'quangcaoads2025/kmtrend.com' && github.actor == 'quangcaoads2025' && github.ref == 'refs/heads/km-prepare-header60'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+      - name: Verify source and publish only reviewed site files to a new branch
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD^^{tree})" = "de75db918dde635df22c4917d2deda3b9365d0b7"
+          echo "2d8c0a39b1d83dc2f7555b11b27ec2c0a612654c8d2481106c134a3344f9ca28  .github/workflows/site.patch.gz" | sha256sum -c -
+          gzip -dc .github/workflows/site.patch.gz > "$RUNNER_TEMP/site.patch"
+          git switch -c km-header-header60 HEAD^
+          git apply --index --whitespace=nowarn "$RUNNER_TEMP/site.patch"
+          test "$(git write-tree)" = "533030f6ab81a5b52aa534f979509dbee4d13c8e"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Giãn đều menu máy tính và chuyển hai dịch vụ sang cột nổi bật"
+          git push origin HEAD:refs/heads/km-header-header60
