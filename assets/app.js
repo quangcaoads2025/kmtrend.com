@@ -59,10 +59,11 @@ const kmFirst=(()=>{
   }catch{}
   return first;
 })();
-function kmTrack(event,service=kmCurrent) {
+function kmTrack(event,service=kmCurrent,toolId) {
   try {
     window.dataLayer=window.dataLayer||[];
     const params={km_service:service || 'general',km_entry:kmFirst.entry,km_channel:kmFirst.channel};
+    if(event==='km_tool_use' && toolId)params.km_tool=toolId;
     // The four existing events are sent by GTM. Use distinct names for interactions outside the existing GTM triggers.
     function command(){window.dataLayer.push(arguments);}
     if(['contact_click','click_messenger','km_form_begin','km_tool_use'].includes(event)){
@@ -495,10 +496,19 @@ if (menuButton && mainNav) {
 
 document.addEventListener('input',event=>{
   const tool=event.target.closest('[data-practice],[data-kmcalc],#km-tools46,#km-utm,#km-title-check');
-  if(tool && !tool.dataset.measured && event.isTrusted){
-    tool.dataset.measured='1';
-    kmTrack('km_tool_use',kmCurrent || 'general');
-  }
+  if(!tool || !event.isTrusted)return;
+  let id='practice';
+  if(tool.id==='km-tools46'){
+    if(event.target.tagName==='SELECT')return;
+    id=tool.querySelector('select').value;
+    if(!['tiktok','zalo','roas','roi','balance','cpl','web','seo','plan'].includes(id))return;
+  }else if(tool.id==='km-utm')id='utm';
+  else if(tool.id==='km-title-check')id='title';
+  else if(tool.dataset.kmcalc)id=tool.dataset.kmcalc==='facebook'?'facebook':'google';
+  const seen=(tool.dataset.measured||'').split(' ').filter(Boolean);
+  if(seen.includes(id))return;
+  tool.dataset.measured=[...seen,id].join(' ');
+  kmTrack('km_tool_use',kmCurrent || 'general',id);
 });
 (()=>{
  const chat=document.querySelector('.floating-contact');
