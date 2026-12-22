@@ -2,7 +2,7 @@
 .offerlink,.offerlinks a,.consultbox a,.kmpage a:not(.kmquote){color:#104e9a;text-decoration:underline;text-underline-offset:3px;font-weight:700}
 .offerlinks{display:flex;flex-wrap:wrap;gap:12px 22px;margin:20px 0;line-height:1.6}
 .offerlinks a{font-size:16px}.consultbox{border-radius:16px;padding:20px;background:#eef5ff;color:#17334e;margin:28px 0;line-height:1.7}
-.kmpage{color:#142945;background:#fff;line-height:1.65;font:400 17px/1.65 system-ui,sans-serif;overflow-wrap:anywhere}
+.kmpage{color:#142945;background:#fff;line-height:1.65;overflow-wrap:anywhere}
 .kmwrap{max-width:1112px;margin:auto;padding:44px 24px}
 .kmpage h1,.kmpage h2,.kmpage h3{color:#10233e;line-height:1.18;letter-spacing:-.02em;text-wrap:balance;margin:12px 0 18px}
 .kmpage h1{font-size:clamp(32px,4.6vw,54px)}.kmpage h2{font-size:clamp(24px,3vw,32px)}.kmpage h3{font-size:21px}
@@ -15,9 +15,9 @@
 .kmcase{padding:26px;border-left:4px solid #e95421;background:#f2f6fc;border-radius:0 16px 16px 0;margin-top:30px}.kmcase p:last-child{margin:0}
 .kmpage details{padding:16px 0;border-top:1px solid #dce6f3}.kmpage summary{cursor:pointer;font-weight:700;margin-bottom:10px}
 .kmpage .kmend{padding-top:0}.kmbrief img{height:42px;width:84px;object-fit:contain;object-position:left;margin-bottom:12px}
-@media(max-width:1000px){.kmduo,.kmcols{grid-template-columns:1fr;gap:18px}.kmwrap{padding:28px 18px}.kmpage{font-size:16px}.kmbrief,.kmcols article,.kmcase{padding:18px}.kmpage .kmwrap{padding-right:56px}}
+@media(max-width:1000px){.kmduo,.kmcols{grid-template-columns:1fr;gap:18px}.kmwrap{padding:28px 18px}.kmbrief,.kmcols article,.kmcase{padding:18px}.kmpage .kmwrap{padding-right:56px}}
 @media(min-width:1001px) and (max-width:1280px){.kmpage .kmwrap{padding-inline:76px}}
 .kmduo a[href^=tel]{display:inline-block;white-space:nowrap;margin-top:10px}
-.kmcompare{margin:20px 0;overflow-wrap:anywhere}.kmcompare table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:16px;line-height:1.55;color:#102b46}
+.kmcompare{margin:20px 0;overflow-wrap:anywhere}.kmcompare table{width:100%;table-layout:fixed;border-collapse:collapse;line-height:1.55;color:#102b46}
 .kmcompare caption{text-align:left;font-weight:750;padding:0 0 12px}.kmcompare th,.kmcompare td{border:1px solid #cad9e9;padding:12px;text-align:left;vertical-align:top}.kmcompare th{width:34%;background:#edf5ff}.kmcompare td{background:#fff}
-@media(max-width:520px){.kmcompare th,.kmcompare td{padding:8px;font-size:15px}}
+@media(max-width:520px){.kmcompare th,.kmcompare td{padding:8px;}}
