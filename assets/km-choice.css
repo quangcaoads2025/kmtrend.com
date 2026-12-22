@@ -7,7 +7,7 @@
 #social .social-panels{border-radius:18px!important;box-shadow:0 5px 22px #2437590d!important}
 #social .social-panel{padding:8px 22px!important;min-height:0!important;text-align:left;border-radius:18px}
 #social .km-title{font-size:17px!important;font-weight:700;margin:9px 0;color:#12223d}
-#social .km-direct,#social .km-group>summary,.km-scope>summary{display:flex;align-items:center;cursor:pointer;list-style:none;gap:12px;min-height:54px;color:#172d49;font-weight:600;font-size:16px;line-height:1.4;text-decoration:none;text-align:left;padding:9px 0}
+#social .km-direct,#social .km-group>summary,.km-scope>summary{display:flex;align-items:center;cursor:pointer;list-style:none;gap:12px;min-height:54px;color:#172d49;font-weight:600;font-size:var(--body);line-height:1.4;text-decoration:none;text-align:left;padding:9px 0}
 #social .km-direct,#social .km-group{border-top:1px solid #e3eaf3}
 .km-group summary::-webkit-details-marker,.km-scope summary::-webkit-details-marker{display:none}
 #social .social-panel svg{width:20px;height:20px;flex:none;fill:none;stroke:#2563af;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
@@ -17,19 +17,19 @@ details[open].km-group summary:after,details[open].km-scope summary:after{transf
 #social .km-group[open]>summary,#social .km-direct:hover,#social summary:hover{color:#1258a1}
 #social .km-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:#f4f8fe;padding:4px 16px;margin-bottom:12px;border-radius:12px;column-gap:18px}
 #social .km-options a,.km-go,.km-compare{color:#104f92;text-decoration:underline;text-underline-offset:3px;font-weight:600}
-#social .km-options>a,.km-go,.km-compare{display:flex;align-items:center;min-height:44px;font-size:15px;line-height:1.45;padding:9px 0}
+#social .km-options>a,.km-go,.km-compare{display:flex;align-items:center;min-height:44px;font-size:var(--body);line-height:1.45;padding:9px 0}
 #social .km-options .km-pick{color:#213d5b;text-decoration:none;font-weight:500;gap:10px;border-bottom:1px solid #dbe5f2}
 #social .km-pick:after{content:"Hỏi giá";white-space:nowrap;margin-left:auto;font-size:13px;font-weight:600;color:#12549a}
 #social .km-options p,#social .km-options>a:not(.km-pick){grid-column:1/-1}
-#social .km-options p{font-size:14px;margin:10px 0;line-height:1.6}
+#social .km-options p{margin:10px 0;line-height:1.6}
 .km-compare{justify-content:center;margin-top:10px}
 #social :is(summary,a):focus-visible,.km-scope summary:focus-visible{outline:2px solid #155abc;outline-offset:-2px;border-radius:5px}
 #leadForm{scroll-margin-top:96px}
 .services-grid-pro .service-card-pro:has(.km-scope){min-height:0;padding:20px}
 .services-grid-pro:has(.km-scope){align-items:start}
-.service-card-pro .km-intro{font-size:15px;line-height:1.55;margin:12px 0;color:#455975}
+.service-card-pro .km-intro{line-height:1.55;margin:12px 0;color:#455975}
 .km-scope{border-top:1px solid #dfe7f1}
-.km-scope>summary{min-height:44px;font-size:15px}
+.km-scope>summary{min-height:44px;font-size:var(--body)}
 .km-scope ul{padding-bottom:14px}
 @media(max-width:700px){
 #social.social-solutions{padding:26px 0!important}
@@ -39,9 +39,8 @@ details[open].km-group summary:after,details[open].km-scope summary:after{transf
 #social .social-tab{padding:7px 1px!important;font-size:clamp(11px,3.2vw,14px)!important;flex-direction:column;gap:5px;line-height:1.25;min-height:60px}
 #social .social-tab img{width:22px!important;height:22px!important;object-fit:contain}
 #social .social-panel{padding:4px 15px!important}
-#social .km-direct,#social .km-group>summary{gap:9px;font-size:15px;min-height:51px}
+#social .km-direct,#social .km-group>summary{gap:9px;min-height:51px}
 #social .km-options{grid-template-columns:minmax(0,1fr);padding:3px 10px}
-#social .km-options>a{font-size:14px}
 }
 .km-group,.km-direct{scroll-margin-top:100px}
 #social .km-direct.km-pick:after{content:"Hỏi giá";width:auto;height:auto;transform:none;display:block;border:none;margin:0 0 0 auto}
@@ -52,14 +51,13 @@ details[open].km-group summary:after,details[open].km-scope summary:after{transf
 #social .km-title{display:flex;align-items:center;gap:10px}
 #social .km-brand{display:block;width:21px;height:21px;object-fit:contain;flex:none}
 #social .km-title .km-brand{width:28px;height:28px}
-#social .km-info{display:flex;gap:10px;align-items:center;padding:10px 0;min-height:44px;color:#213d5b;font-size:15px;line-height:1.45;text-align:left;border-bottom:1px solid #dbe5f2}
+#social .km-info{display:flex;gap:10px;align-items:center;padding:10px 0;min-height:44px;color:#213d5b;font-size:var(--body);line-height:1.45;text-align:left;border-bottom:1px solid #dbe5f2}
 #social .km-info:last-child{border-bottom:0}
 #social .km-logos{display:inline-flex;align-items:center;gap:5px;flex:none}
 #social .km-lazada{display:grid;place-items:center;width:18px;height:18px;flex:none;background:linear-gradient(135deg,#ff3266,#ff8a00);color:white;font-size:12px;font-weight:800;border-radius:5px}
 #social .km-logos .km-brand{width:17px;height:17px}
 #social .km-options .km-pick:has(img){justify-content:flex-start}
 @media(max-width:700px){
- #social .km-info{font-size:14px}
  #social #others-panel-tab{letter-spacing:-.3px}
  #social .km-logos{gap:3px}
 }
