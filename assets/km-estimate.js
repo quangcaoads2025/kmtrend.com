@@ -4,9 +4,9 @@
  const fields=[...box.querySelectorAll('input')], result=box.querySelector('output'), note=box.querySelector('.kmnote'),fb=box.dataset.kmcalc==='facebook';
  const fmt=x=>new Intl.NumberFormat('vi-VN',{maximumFractionDigits:2}).format(x);
  function recalc(){
-   const invalid=fields.find(f=>!f.validity.valid||!Number.isFinite(f.valueAsNumber));
-   if(invalid){result.textContent='Kiểm tra lại số liệu';note.textContent=invalid.labels[0].textContent.trim()+' cần từ '+fmt(+invalid.min)+' đến '+fmt(+invalid.max)+(invalid.step==='1'?' (số nguyên).':' (tối đa hai chữ số thập phân).');return;}
-   const [a,b,c,d]=fields.map(f=>f.valueAsNumber);
+   const invalid=fields.find(f=>!f.validity.valid||!Number.isFinite(kmVnd.number(f)));
+   if(invalid){result.textContent='Kiểm tra lại số liệu';note.textContent=invalid.labels[0].textContent.trim()+' cần từ '+fmt(+(invalid.dataset.min ?? invalid.min))+' đến '+fmt(+(invalid.dataset.max ?? invalid.max))+(invalid.step==='1'||invalid.hasAttribute('data-vnd')?' (số nguyên).':' (tối đa hai chữ số thập phân).');return;}
+   const [a,b,c,d]=fields.map(kmVnd.number);
    if(fb){
      if(b>=a){result.textContent='0 đ cho mỗi cuộc trò chuyện';note.textContent='Phần muốn giữ lại đã bằng hoặc cao hơn lãi trước quảng cáo. Hãy kiểm tra lại chi phí hoặc mục tiêu lãi.';return}
      const cap=a-b;
@@ -20,7 +20,7 @@
    }
  }
  box.addEventListener('input',recalc);
- box.querySelector('[data-reset]').onclick=()=>{fields.forEach(f=>f.value=f.defaultValue);recalc()};
+ box.querySelector('[data-reset]').onclick=()=>{kmVnd.reset(fields);recalc()};
  box.querySelector('[data-copy]').onclick=async()=>{
    const u=box.querySelector('.kmlink').href;
    try{await navigator.clipboard.writeText(u);box.querySelector('.kmstatus').textContent='Đã sao chép liên kết, không kèm số liệu.'}
