@@ -4,7 +4,7 @@ const services={
  'quang-cao-facebook':['facebook','Facebook Ads'],'quang-cao-google':['google','Google Ads'],
  'quang-cao-tiktok':['tiktok','TikTok Ads'],'quang-cao-zalo':['zalo','Zalo Ads'],
  'quang-cao-instagram':['insta','Quảng cáo Instagram'],'quang-cao-youtube':['youtube','Quảng cáo YouTube'],
- 'tao-google-maps':['maps','Tạo Google Maps'],'seo-google-maps':['local','SEO Google Maps'],
+ 'tao-google-maps':['maps','Tạo Google Maps doanh nghiệp'],'seo-google-maps':['local','SEO Google Maps'],
  'tu-van-xac-minh-thuong-hieu':['verify','Tư vấn xác minh và tick xanh'],
  'ho-tro-khoi-phuc-facebook':['fbhelp','Hỗ trợ khôi phục Facebook'],
  'lay-lai-quyen-quan-tri-fanpage':['pagehelp','Hỗ trợ lấy lại quyền quản trị Fanpage'],
