@@ -1,0 +1,29 @@
+name: Prepare KMTrend article layout
+on:
+  push:
+    branches: [km-prepare-layout59]
+    paths: [.github/workflows/site.patch.gz]
+permissions:
+  contents: write
+jobs:
+  prepare:
+    if: github.repository == 'quangcaoads2025/kmtrend.com' && github.actor == 'quangcaoads2025' && github.ref == 'refs/heads/km-prepare-layout59'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+      - name: Verify source and publish only reviewed site files to a new branch
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD^^{tree})" = "d47437040cb12b90d35623c5ac257624d17799f5"
+          echo "7c995ba85dab4cc2c970a0b257cf7509b237710c2aa109f7f5c15b12b9829a39  .github/workflows/site.patch.gz" | sha256sum -c -
+          gzip -dc .github/workflows/site.patch.gz > "$RUNNER_TEMP/site.patch"
+          git switch -c km-spacing-layout59 HEAD^
+          git apply --index --whitespace=nowarn "$RUNNER_TEMP/site.patch"
+          test "$(git write-tree)" = "de75db918dde635df22c4917d2deda3b9365d0b7"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Thu gọn tiêu đề, căn nhóm dịch vụ và giãn cách bài liên quan"
+          git push origin HEAD:refs/heads/km-spacing-layout59
