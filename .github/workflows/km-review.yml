@@ -1,0 +1,29 @@
+name: Prepare KMTrend editorial review
+on:
+  push:
+    branches: [km-prepare-audit50]
+    paths: [.github/workflows/site.patch.gz]
+permissions:
+  contents: write
+jobs:
+  prepare:
+    if: github.repository == 'quangcaoads2025/kmtrend.com' && github.actor == 'quangcaoads2025' && github.ref == 'refs/heads/km-prepare-audit50'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+      - name: Verify source and publish only reviewed site files to a new branch
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD^^{tree})" = "1fc0e061e80eb7ace3ad04a35c4bf720534de2e4"
+          echo "0f2a47f6d8dd55bb2a83432248cb6b110de932a040b578a1d0e46b61f43b5d1b  .github/workflows/site.patch.gz" | sha256sum -c -
+          gzip -dc .github/workflows/site.patch.gz > "$RUNNER_TEMP/site.patch"
+          git switch -c km-review-audit50 HEAD^
+          git apply --index --whitespace=nowarn "$RUNNER_TEMP/site.patch"
+          test "$(git write-tree)" = "b3b591ad4ed665f80e396074e4075c71bedc4127"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Biên tập 12 bài, sửa logo Google và thông tin KMTrend"
+          git push origin HEAD:refs/heads/km-review-audit50
