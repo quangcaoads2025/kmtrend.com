@@ -1,0 +1,29 @@
+name: Prepare KMTrend article refresh
+on:
+  push:
+    branches: [km-prepare-30covers]
+    paths: [.github/workflows/site.patch.gz]
+permissions:
+  contents: write
+jobs:
+  prepare:
+    if: github.repository == 'quangcaoads2025/kmtrend.com' && github.actor == 'quangcaoads2025' && github.ref == 'refs/heads/km-prepare-30covers'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+      - name: Verify source and publish only reviewed site files to a new branch
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD^^{tree})" = "a59fa848b18d083629e5398b451d1d8fab453258"
+          echo "c4bcfdbf93bbe11604f83d2ac7ea9235f1bd6b0ca8d4ef503107b247701a5e41  .github/workflows/site.patch.gz" | sha256sum -c -
+          gzip -dc .github/workflows/site.patch.gz > "$RUNNER_TEMP/site.patch"
+          git switch -c km-articles-30covers HEAD^
+          git apply --index --whitespace=nowarn "$RUNNER_TEMP/site.patch"
+          test "$(git write-tree)" = "6060b097d6075bc6c8a9ad49a8f80292abf4d9ed"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Làm mới 30 bài, ảnh bìa và 6 công cụ tính"
+          git push origin HEAD:refs/heads/km-articles-30covers
