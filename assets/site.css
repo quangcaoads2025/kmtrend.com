@@ -1629,7 +1629,7 @@ input,select,textarea{font-family:var(--font-ui);font-size:15px;line-height:1.45
  .km-bubble svg{width:29px;height:29px}
  .km-bubble span{font:32px/1 system-ui;transform:translateY(-2px)}
  .km-bubble[aria-expanded=true] svg,.km-bubble[aria-expanded=false] span,#km-contact-options[hidden]{display:none}
- .km-bubble[aria-expanded=false]::before{content:"";position:absolute;inset:-2px;border-radius:50%;box-shadow:0 0 0 2px #bd3919;pointer-events:none;animation:kmHalo 2.3s ease-out 2 forwards}
+ .km-bubble[aria-expanded=false]::before{content:"";position:absolute;inset:-2px;border-radius:50%;box-shadow:0 0 0 2px #bd3919;pointer-events:none;animation:kmHalo 1s ease-out 5 forwards}
  .km-bubble:active{transform:scale(.94)}
  #km-contact-options{position:absolute;bottom:64px;right:0;display:grid;gap:2px;padding:6px;border:1px solid #d7e8e5;border-radius:22px;background:#fff;box-shadow:0 10px 36px #122c4740;max-height:calc(100vh - 184px - env(safe-area-inset-bottom));max-height:calc(100dvh - 184px - env(safe-area-inset-bottom));overflow:auto;overscroll-behavior:contain;animation:kmOpen .18s ease-out}
  #km-contact-options .contact-fab{display:flex;flex-direction:row-reverse;justify-content:flex-end;gap:13px;width:179px;height:54px;padding:5px 8px;border-radius:16px;text-decoration:none;animation:none}
