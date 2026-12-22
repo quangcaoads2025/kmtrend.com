@@ -4,7 +4,12 @@
 .km-wrap .km-label,.km-reach .km-label{display:block;font-size:13px;line-height:1.5;font-weight:800;text-transform:uppercase;letter-spacing:.105em;color:#a33414;margin-bottom:14px}
 .km-wrap h1,.km-wrap h2,.km-reach :is(h1,h2){font-weight:800;letter-spacing:normal;line-height:1.22;color:#132647;font-size:clamp(32px,3.65vw,54px);margin:0;text-wrap:wrap}
 .km-wrap h1 span{color:#b83912}
-.km-wrap h2,.km-reach :is(h1,h2){font-size:clamp(28px,2.75vw,39px)}
+.km-wrap h2,.km-reach h2{font-size:clamp(22px,2vw,28px);font-weight:700;line-height:1.32}
+.km-reach h1{font-size:var(--reading-title)}
+.km-wrap .consultbox h2{font-size:clamp(20px,1.6vw,23px)}
+.km-wrap .consultbox p{max-width:88ch;margin-top:12px}
+.km-wrap:has(+ .km-guide){padding-bottom:0}
+.km-wrap .consultbox:last-child{margin-bottom:0}
 .km-wrap p,.km-reach p{line-height:1.7;color:#425570;max-width:65ch;margin:18px 0 0}
 .km-photo{display:block;width:100%;height:auto;aspect-ratio:1.6;object-fit:cover;border-radius:24px;box-shadow:0 16px 35px #1932541a}
 .km-wrap .km-action{gap:10px;display:inline-flex;align-items:center;justify-content:center;border-radius:30px;background:#b83a15;color:white;font-weight:750;font-size:16px;min-height:48px;padding:12px 23px;text-decoration:none;margin-top:24px}
@@ -15,8 +20,8 @@
 .km-steps b{font-size:15px;color:#ab3618;background:#fff1e9;padding:8px 12px;border-radius:12px;display:inline-block}
 .km-steps :is(h2,h3){color:#122342;font-size:21px;line-height:1.32;font-weight:750;letter-spacing:normal;margin:18px 0 0}
 .km-steps p{margin-top:10px}
-.km-steps a,.km-wrap p a{display:inline-block;font-weight:700;color:#234fa0;text-decoration:underline;text-underline-offset:4px}
-.km-steps a{margin-top:18px}
+.km-steps a,.km-wrap p a{font-weight:700;color:#234fa0;text-decoration:underline;text-underline-offset:4px}
+.km-steps>li>a{display:inline-block;margin-top:18px}
 .km-slate,.km-reach{background:radial-gradient(ellipse at 100% 0,#22467b,transparent 70%),#102342;color:white}
 .km-slate h2,.km-reach :is(h1,h2),.km-reach .km-label{color:white}
 .km-slate p,.km-reach p{color:#e2ecff}
