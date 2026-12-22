@@ -19,9 +19,9 @@
   };
   const fields=Array.from(box.querySelectorAll('input')), result=box.querySelector('output');
   function update(){
-    result.textContent=fields.some(f=>!f.validity.valid)?'Điền đủ số hợp lệ. Tỷ lệ tối đa 100%. Không dùng dấu phân tách hàng nghìn.':models[box.dataset.practice](fields.map(f=>f.valueAsNumber));
+    result.textContent=fields.some(f=>!f.validity.valid)?'Kiểm tra lại số liệu. Nhập tiền theo đồng, tỷ lệ tối đa 100%.':models[box.dataset.practice](fields.map(kmVnd.number));
   }
   box.addEventListener('input',update);
-  box.querySelector('button').addEventListener('click',()=>{fields.forEach(f=>f.value=f.defaultValue);update()});
+  box.querySelector('button').addEventListener('click',()=>{kmVnd.reset(fields);update()});
   update();box.hidden=false;
 })();
