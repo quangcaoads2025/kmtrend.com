@@ -1,4 +1,4 @@
 @media(max-width:1280px){
- .kmpage .kmwrap{padding-inline:clamp(17px,4vw,32px)}
+ .kmpage .kmwrap{padding-inline:clamp(16px,4vw,32px)}
  .kmpage .kmduo>*{min-width:0}
 }
