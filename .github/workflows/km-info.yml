@@ -1,0 +1,29 @@
+name: Prepare KMTrend support pages
+on:
+  push:
+    branches: [km-prepare-info72]
+    paths: [.github/workflows/site.patch.gz]
+permissions:
+  contents: write
+jobs:
+  prepare:
+    if: github.repository == 'quangcaoads2025/kmtrend.com' && github.actor == 'quangcaoads2025' && github.ref == 'refs/heads/km-prepare-info72'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+      - name: Verify source and publish only reviewed site files to a new branch
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD^^{tree})" = "e03b3b86929f95753346b41f5abe4273993e3c88"
+          echo "ba9ad446d7b31f55fd3a58ab29a8b45ad1ef1125e3a3da19c74edb40bd8ec561  .github/workflows/site.patch.gz" | sha256sum -c -
+          gzip -dc .github/workflows/site.patch.gz > "$RUNNER_TEMP/site.patch"
+          git switch -c km-info-info72 HEAD^
+          git apply --index --whitespace=nowarn "$RUNNER_TEMP/site.patch"
+          test "$(git write-tree)" = "94a152ffc359df521a6fa5c1fdf4cda26bb4d5d4"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Cập nhật ba trang thông tin và nhãn trang chủ"
+          git push origin HEAD:refs/heads/km-info-info72
