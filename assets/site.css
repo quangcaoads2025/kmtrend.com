@@ -1617,6 +1617,8 @@ input,select,textarea{font-family:var(--font-ui);font-size:15px;line-height:1.45
   :is(.article-page,.blog-hub-page) .site-header { position:relative }
   :is(.article-page,.blog-hub-page) .blog-toolbar { position:static }
   .article-page .article-section { scroll-margin-top:18px }
+  /* Let article text fill each line before wrapping, including linked titles. */
+  .article-page :is(.article-hero,.article-body,.article-related),
   .blog-card h2,.home-news-card h3 { --mobile-heading-wrap:pretty }
   main {
     --km-title-page: clamp(1.5625rem, 7.8125vw, 1.6875rem);
