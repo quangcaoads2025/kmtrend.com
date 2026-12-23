@@ -25,8 +25,8 @@
 .consultbox{border-radius:16px;padding:20px;background:#eef5ff;color:#17334e;margin:28px 0;line-height:1.7}
 .kmpage{color:#142945;background:#fff;line-height:1.65;overflow-wrap:anywhere}
 .kmwrap{max-width:1112px;margin:auto;padding:44px 24px}
-.kmpage h1,.kmpage h2,.kmpage h3{color:#10233e;line-height:1.18;letter-spacing:-.02em;text-wrap:balance;margin:12px 0 18px}
-.kmpage h1{font-size:clamp(32px,4.6vw,54px)}.kmpage h2{font-size:clamp(24px,3vw,32px)}.kmpage h3{font-size:21px}
+.kmpage h1,.kmpage h2,.kmpage h3{color:#10233e;line-height:var(--km-heading-leading,1.18);letter-spacing:-.02em;text-wrap:balance;margin:12px 0 18px}
+.kmpage h1{font-size:var(--km-heading-size,clamp(32px,4.6vw,54px))}.kmpage h2{font-size:var(--km-heading-size,clamp(24px,3vw,32px))}.kmpage h3{font-size:var(--km-heading-size,21px)}
 .kmpage p{margin:0 0 14px}.kmhead{background:linear-gradient(118deg,#f1f6ff 26%,#fff5eb);border-bottom:1px solid #e3e9f3}
 .kmhead nav{font-size:14px;margin-bottom:28px}.kmduo,.kmcols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start;gap:34px}.kmcols{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch}
 .kmbrief,.kmcols article{background:#fff;border:1px solid #d3dfef;border-radius:20px;padding:24px;box-shadow:0 10px 32px #172e5710}
