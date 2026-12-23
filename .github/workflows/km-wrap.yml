@@ -1,0 +1,29 @@
+name: Prepare KMTrend heading wrapping
+on:
+  push:
+    branches: [km-prepare-wrap76]
+    paths: [.github/workflows/site.patch.gz]
+permissions:
+  contents: write
+jobs:
+  prepare:
+    if: github.repository == 'quangcaoads2025/kmtrend.com' && github.actor == 'quangcaoads2025' && github.ref == 'refs/heads/km-prepare-wrap76'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+      - name: Verify source and publish only reviewed site files to a new branch
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD^^{tree})" = "3d7b1bb26984adf2dd4a6ca4d48a32becc899db7"
+          echo "e652ed8e09018e0c745e6be8fb39deb0c4cd3dced495e4affc5b33ce37f95563  .github/workflows/site.patch.gz" | sha256sum -c -
+          gzip -dc .github/workflows/site.patch.gz > "$RUNNER_TEMP/site.patch"
+          git switch -c km-wrap-wrap76 HEAD^
+          git apply --index --whitespace=nowarn "$RUNNER_TEMP/site.patch"
+          test "$(git write-tree)" = "80b872f3168cf38ae25cc13b69acda3183cd59a3"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Ngắt dòng tiêu đề tự nhiên và giữ liền cụm từ"
+          git push origin HEAD:refs/heads/km-wrap-wrap76
