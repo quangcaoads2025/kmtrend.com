@@ -1682,8 +1682,9 @@ input,select,textarea{font-family:var(--font-ui);font-size:15px;line-height:1.45
   .about-page .about-story h2{max-width:100%}
 }
 
-/* Prevent only a genuine hyphenated word from splitting; headings otherwise use natural spaces. */
-:is(h1,h2,h3,h4,h5,h6) .km-heading-token{white-space:nowrap}
+/* Keep short technical terms, units and heading endings intact. */
+:is(h1,h2,h3,h4,h5,h6) .km-heading-token,
+.article-body .km-text-token{white-space:nowrap}
 
 @media(max-width:1199px), (max-height:480px){
  html{scroll-padding-bottom:calc(84px + env(safe-area-inset-bottom))}
