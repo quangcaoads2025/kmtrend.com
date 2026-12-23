@@ -37,7 +37,7 @@ document.querySelectorAll('[data-auto-strip]').forEach(strip => {
   }
   new ResizeObserver(() => { period = group.getBoundingClientRect().width; }).observe(group);
   new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; update(); }).observe(strip);
-  strip.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { hover=true; update(); } });
+  strip.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && !strip.hasAttribute('data-run-on-hover')) { hover=true; update(); } });
   strip.addEventListener('pointerleave', () => { hover=false; update(); });
   strip.addEventListener('pointerdown', () => { active=true; update(); });
   function release() {
