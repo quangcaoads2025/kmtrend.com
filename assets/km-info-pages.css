@@ -1,3 +1,16 @@
+.info-page {
+  --display: clamp(1.375rem, 1.1rem + 1.3vw, 2rem);
+  --section-title: clamp(1rem, 0.94rem + 0.35vw, 1.1875rem);
+  color: #10233e;
+}
+.info-page a {
+  color: #104e91;
+  font-weight: 650;
+  text-underline-offset: 3px;
+}
+.info-page p {
+  margin: 0 0 12px;
+}
 .info-hero {
   background: linear-gradient(115deg, #eaf2fe, #f5f8fd 58%, #fff3e8);
   border-bottom: 1px solid #dce6f3;
@@ -5,19 +18,17 @@
 .info-frame {
   width: min(1120px, calc(100% - 36px));
   margin-inline: auto;
-  padding-block: clamp(28px, 5vw, 62px);
+  padding-block: clamp(22px, 3vw, 40px);
 }
 .info-hero .info-breadcrumb {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 20px;
+  gap: 4px 8px;
+  margin-bottom: 12px;
+  font-size: 0.8125rem;
 }
 .info-hero h1 {
-  max-width: 24ch;
-  margin: 0 0 16px;
-  font-size: clamp(1.85rem, 4vw, 2.75rem);
-  line-height: 1.2;
+  margin: 0 0 10px;
 }
 .info-hero p {
   max-width: 65ch;
@@ -33,7 +44,7 @@
 .info-card,
 .info-note,
 .info-toc {
-  padding: clamp(18px, 3vw, 28px);
+  padding: clamp(15px, 2vw, 24px);
   border: 1px solid #dce6f3;
   border-radius: 18px;
   background: #fff;
@@ -41,9 +52,7 @@
 }
 .info-card h2,
 .info-note h2 {
-  margin: 0 0 12px;
-  font-size: clamp(1.125rem, 2vw, 1.375rem);
-  line-height: 1.3;
+  margin: 0 0 8px;
 }
 .info-card p:last-child,
 .info-note p:last-child {
@@ -59,8 +68,15 @@
   padding-inline-start: 14px;
 }
 .info-note .kmquote {
-  margin-top: 4px;
-  white-space: normal;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 12px;
+  padding: 8px 16px;
+  border-radius: 24px;
+  background: #b83917;
+  color: #fff;
+  text-decoration: none;
 }
 .info-policy {
   display: grid;
@@ -73,13 +89,18 @@
   scroll-margin-top: 110px;
 }
 .info-toc ol {
-  padding-inline-start: 24px;
-  margin-bottom: 0;
+  list-style: none;
+  padding: 0;
+  margin: 6px 0 0;
+}
+.info-toc li + li {
+  border-top: 1px solid #dce6f3;
 }
 .info-toc a {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   min-height: 44px;
+  font-size: 0.875rem;
 }
 .info-policy-sections {
   display: grid;
@@ -89,6 +110,21 @@
   scroll-margin-top: 110px;
 }
 @media (max-width: 700px) {
+  .info-frame {
+    width: calc(100% - 32px);
+    padding-block: 20px;
+  }
+
+  .info-grid,
+  .info-policy,
+  .info-policy-sections {
+    gap: 12px;
+  }
+
+  .info-note {
+    margin-block-start: 12px;
+  }
+
   .info-grid,
   .info-policy {
     grid-template-columns: minmax(0, 1fr);
