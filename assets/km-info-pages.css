@@ -32,7 +32,7 @@
   margin: 0 0 10px;
 }
 .info-hero p {
-  max-width: 65ch;
+  max-width:var(--mobile-text-width,65ch);
   margin: 0;
   color: #364d68;
   line-height: 1.7;
