@@ -1,10 +1,10 @@
-/* Keep the homepage's four article previews synchronized with the blog library.
+/* Keep the homepage's three article previews synchronized with the blog library.
    Static HTML remains available while loading, offline, or without JavaScript. */
 (() => {
   'use strict';
   const grid = document.querySelector('#articles .home-news-grid');
   if (!grid) return;
-  const limit = 4;
+  const limit = 3;
   const articlePath = (value) => {
     try {
       const url = new URL(value, location.origin);
