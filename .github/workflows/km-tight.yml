@@ -1,0 +1,29 @@
+name: Prepare KMTrend info page typography
+on:
+  push:
+    branches: [km-prepare-tight73]
+    paths: [.github/workflows/site.patch.gz]
+permissions:
+  contents: write
+jobs:
+  prepare:
+    if: github.repository == 'quangcaoads2025/kmtrend.com' && github.actor == 'quangcaoads2025' && github.ref == 'refs/heads/km-prepare-tight73'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+      - name: Verify source and publish only reviewed site files to a new branch
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD^^{tree})" = "94a152ffc359df521a6fa5c1fdf4cda26bb4d5d4"
+          echo "9178ec18b16d3127ae2758ac78e9c8045238c7ccc6f8d111c65534369b844c35  .github/workflows/site.patch.gz" | sha256sum -c -
+          gzip -dc .github/workflows/site.patch.gz > "$RUNNER_TEMP/site.patch"
+          git switch -c km-tight-tight73 HEAD^
+          git apply --index --whitespace=nowarn "$RUNNER_TEMP/site.patch"
+          test "$(git write-tree)" = "935fc48f71cac7c4b1516dd0540495c0cb8250d7"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Thu gọn chữ và khoảng cách trên ba trang thông tin"
+          git push origin HEAD:refs/heads/km-tight-tight73
