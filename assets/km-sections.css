@@ -7,10 +7,10 @@
 .km-wrap h2,.km-reach h2{font-size:var(--km-heading-size,clamp(22px,2vw,28px));font-weight:700;line-height:var(--km-heading-leading,1.32)}
 .km-reach h1{font-size:var(--km-heading-size,var(--reading-title))}
 .km-wrap .consultbox h2{font-size:var(--km-heading-size,clamp(20px,1.6vw,23px))}
-.km-wrap .consultbox p{max-width:88ch;margin-top:12px}
+.km-wrap .consultbox p{max-width:var(--mobile-text-width,88ch);margin-top:12px}
 .km-wrap:has(+ .km-guide){padding-bottom:0}
 .km-wrap .consultbox:last-child{margin-bottom:0}
-.km-wrap p,.km-reach p{line-height:1.7;color:#425570;max-width:65ch;margin:18px 0 0}
+.km-wrap p,.km-reach p{line-height:1.7;color:#425570;max-width:var(--mobile-text-width,65ch);margin:18px 0 0}
 .km-photo{display:block;width:100%;height:auto;aspect-ratio:1.6;object-fit:cover;border-radius:24px;box-shadow:0 16px 35px #1932541a}
 .km-wrap .km-action{gap:10px;display:inline-flex;align-items:center;justify-content:center;border-radius:30px;background:#b83a15;color:white;font-weight:750;font-size:16px;min-height:48px;padding:12px 23px;text-decoration:none;margin-top:24px}
 .km-action:hover{background:#922b0b}
