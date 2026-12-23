@@ -28,6 +28,7 @@
   font-size: 0.8125rem;
 }
 .info-hero h1 {
+  --heading-wrap: balance;
   margin: 0 0 10px;
 }
 .info-hero p {
