@@ -9,6 +9,16 @@
   if (cards.length === 0) return;
 
   const PAGE_SIZE = 9;
+  // Only accept existing topic options. Leave unrelated anchors and query strings intact.
+  const topicPrefix = '#chu-de-';
+  function selectLinkedTopic() {
+    if (!topic || !location.hash.startsWith(topicPrefix)) return false;
+    const slug = location.hash.slice(topicPrefix.length);
+    if (!Array.from(topic.options).some(option => option.value === slug)) return false;
+    topic.value = slug;
+    return true;
+  }
+  selectLinkedTopic();
   let activeCategory = topic?.value || 'all';
   let currentPage = 1;
 
@@ -98,8 +108,19 @@
     renderPagination(pageCount);
   }
 
+  window.addEventListener('hashchange', () => {
+    if (!selectLinkedTopic()) return;
+    activeCategory = topic.value;
+    currentPage = 1;
+    render();
+  });
+
   topic?.addEventListener('change', () => {
     activeCategory = topic.value;
+    if (location.hash.startsWith(topicPrefix)) {
+      const hash = activeCategory === 'all' ? '' : topicPrefix + activeCategory;
+      history.replaceState(history.state, '', location.pathname + location.search + hash);
+    }
     currentPage = 1;
     render();
   });
