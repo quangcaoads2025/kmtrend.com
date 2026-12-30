@@ -1,3 +1,13 @@
+// Normalize repeated path separators before resolving navigation and relative links.
+(() => {
+  const url = new URL(location.href);
+  const path = url.pathname.replace(/\/{2,}/g, '/');
+  if (path !== url.pathname) {
+    url.pathname = path;
+    location.replace(url.href);
+    return;
+  }
+})();
 
 const menuButton = document.querySelector('.menu-toggle');
 const mainNav = document.querySelector('.main-nav');
