@@ -18,7 +18,11 @@ if (menuButton && mainNav) {
     menuButton.setAttribute('aria-expanded', String(open));
     menuButton.setAttribute('aria-label', open ? 'Đóng menu' : 'Mở menu');
   };
-  menuButton.addEventListener('click', () => setMenu(!mainNav.classList.contains('open')));
+  menuButton.addEventListener('click', () => {
+    const open = !mainNav.classList.contains('open');
+    if (open) menuButton.focus({preventScroll:true});
+    setMenu(open);
+  });
   document.addEventListener('click', event => {
     if (mainNav.classList.contains('open') && !menuButton.contains(event.target) &&
         (!mainNav.contains(event.target) || event.target.closest('a'))) setMenu(false);
@@ -26,7 +30,7 @@ if (menuButton && mainNav) {
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && mainNav.classList.contains('open')) {
       setMenu(false);
-      menuButton.focus();
+      menuButton.focus({preventScroll:true});
     }
   });
   window.matchMedia('(max-width: 1199px)').addEventListener?.('change', () => setMenu(false));
